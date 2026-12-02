@@ -4,15 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#12111a">
-  <title>字间漫游 · Lettershift</title>
+  <title>字间漫游 · lettershift</title>
   <meta name="description" content="每次替换一张字母卡，在像素星空下，把起点变成目标单词。">
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MCA0NCIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBmaWxsPSIjNzk2NGE4IiBkPSJNMTUgN2g1VjVoMTF2Mmg1djRoNHY1aDJ2MTBoLTN2NWgtNXY0SDIwdi0yaC02di01aC0zVjE1aDJ2LTVoMnoiLz48cGF0aCBmaWxsPSIjYmVhM2ZiIiBkPSJNMTcgOGg1VjZoOXYzaDV2NGgzdjdsLTUgNi05IDRoLThsLTQtN3YtOWg0eiIvPjxwYXRoIGZpbGw9IiNkYWM2ZmYiIGQ9Ik0xOCAxMWg0VjloOHYyaC02djNoLTR2NGgtM3YtNGgxeiIvPjxwYXRoIGZpbGw9IiM5NTc4Y2IiIGQ9Ik0zMiAxNGg0djNoLTR6bS01IDJoNHYzaC00em03IDZoNHY0aC00eiIvPjxwYXRoIGZpbGw9IiMxYjE3MjkiIGQ9Ik01IDI5aDV2MWg3di0yaDd2LTNoNnYtM2g1di0zaDV2LTRoNHYxaDN2NWgtNHY0aC02djRoLTd2M2gtN3YzaC05djJINXoiLz48cGF0aCBmaWxsPSIjZTBjOGZjIiBkPSJNNSAyM2g0di0zaDR2M2gtM3YzSDd2NGg4di0yaDd2LTJoNnYtM2g2di0zaDV2LTNoNHYtNGgtNHYtM2g2djJoM3Y2aC0zdjNoLTR2M2gtNXYzaC02djNoLTd2M2gtN3YySDV2LTJIMnYtN2gzeiIvPjxwYXRoIGZpbGw9IiNmZmRiOTEiIGQ9Ik03IDVoMnYzaDN2Mkg5djNIN3YtM0g0VjhoM3pNNDIgMzFoMnYyaDJ2MmgtMnYyaC0ydi0yaC0ydi0yaDJ6Ii8+PC9zdmc+Cg==" type="image/svg+xml">
   <style>
-@font-face{font-family:LetterPixel;src:url('data:font/woff;base64,d09GRgABAAAAAAXMAAoAAAAAHHwAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABPUy8yAAABZAAAAC4AAABgRDhEsmNtYXAAAAGkAAAAOAAAAEQATAD+Z2x5ZgAAAiwAAAKuAAAYYBa9Y45oZWFkAAAA9AAAADYAAAA2L9f1zmhoZWEAAAEsAAAAHgAAACQFSAJaaG10eAAAAZQAAAAPAAAATgXcA4Rsb2NhAAAB3AAAAE4AAABOdmVwiG1heHAAAAFMAAAAGAAAACAAOwBSbmFtZQAABNwAAACVAAABKbtY38Vwb3N0AAAFdAAAAFYAAACCDdQNkgABAAAAAQAA+YJIxF8PPPUAAQMgAAAAAOc12X0AAAAA5zXZfQAyAAACJgK8AAAAAwACAAAAAAAAeJxjYGRgYHr3/xyQjGAwYjBiUmMAiqAARgBnAQOnAAB4nGNgZGBgUGMIYBBhAAEmBjQAAA3/AI54nGNgZopgnMDAysDCQBgwInPsgQBIKTBEMb37f46BgekdgxGaegUGBgDqJwZuAAB4nGOKYAABI+pAABiRB2MAeJxjYGBgYmBgYAZiESDJCKZZGAyANAcQguQUGCwZov7/B7MMGBz/////8P+b/wfBasEAANxsC0QAAAAAAAAAZwDWAR4BhQHlAjMClgL5A0sDjAPfBB4EhgTxBU8FpAYGBmwGvQb9B1cHpwgPCF4InAjtCVcJkgngCjEKgQrcCzYLdQvWDDAAAHictVg7TsNAEJ0EoUj8IUQUFAghQQESSixEQUFBQUFBS0W1B/Bpchoqqj1ATpMiwo69zuwwuzuzBiN/cKL4vTe/t4YTmAEMr4dfsAUj2IVDGMMZnMMFXMEN3MI9FPAIT/AML/AKMH4oJtN23672S3Kekp37Tn2eG2NWpRncmdVee6y37p/uOPww4g3gVMXmDd59RhJWqc9nhqX2+46GWcNuX8CO5TMi+4R8Z95qj7c0POiRO7HcyFH491GpMPRlQ7WW3O/YIPErYvIQYPwHIvzZuAM4JRh7a4txFIpapHntpUiplvhYwWLNQZLNsUqY8Xndq01WqGUskpnido5Rmy2LjfTNpQxnhSqO0cPG4SkQrmX1i9bBKKvLGksciKqaLskz8bNHzH0cWdvkYY3INmfbtjZRYYl0ovrEOxHeEiJlVDWuAFfJTpuCuY5VxTqe9NTHPoyV7oFlRK8psylz7bGy6Nhwsuio5FSxOhKzSrq7VD9jXB09lsm0QtDze5XExXmTjXVsRgxWPxskOtPcwbkV1LpLmqblKibDP/g5+jnfC8P6KxtiR6Vf5lCPPHngJx3jL8SK62ZcbP4id7ZAD0hNOJVC0k5A4845mPyWIF8BSXEWnX4phPafVkTS2qf1z80Opg34J20ZZevtdMX+J+RsG3XX9gc1AYHaO1F0SVyb2qFYmi2GoJ+L1joy2/6lcSGEWW6G6+Uhn4ZdTtQJWC8TbY4V6CI+Bxh8xyI+imjs0C07LdtwR0Ods7J2mkiivNHKj7RoBZCdh9xMC805l4fu3YRqzgnVGyB1QqsproYGn+v8Whi3uCtFUd1EN9u5pd6exNX0Xrdp31dBH1cfetOTcPUOapk1umvMWY4n1Cv93piW728dukI3X61s+f52JccpnMTu4q+I+Q8HJ4/DAAB4nIWNsQrCMBRFb9pQ0UF0cwxuHTv6Dx1KV6cOr20gU5pCJ3/An/a2BgwimMDjvJMDAXDAAwrrUThvcz0ZdtzenJMukXXSFDih5KvSe5orbpEzHHGPnNPbyDppChg8awlB/DTaPpjGLuJaGWbX+cRvuvoWqCEIvAKPCSO/6LkZNKSF1qHlHDCTOja/+09d/SteJfwxmgAAAHicfcaJDYIAAMDAFlBE15BPUf5PcP+1ZAKbXFIC/pcdQu6kx+UUlDx4UvHiTU1DS0fPwMjEzMLKh42dr4GhkSfPxl5MvHqzsbWzd3B0cnZx/QFnNwd7AAA=') format('woff');font-style:normal;font-weight:400;font-display:swap}
-:root{color-scheme:dark;--page:#13121a;--panel:#201e2a;--panel-border:#3a3549;--text:#f4f0fb;--muted:#b6afc5;--quiet:#9890ab;--violet:#c1a4f4;--gold:#f8d894;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;--round:18px}
+@font-face{font-family:'Geist';src:url('./fonts/geist-sans.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url('./fonts/geist-mono.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;--page:#13121a;--panel:#201e2a;--panel-border:#3a3549;--text:#f4f0fb;--muted:#b6afc5;--quiet:#9890ab;--violet:#c1a4f4;--gold:#f8d894;--sans:'Geist','PingFang SC','Microsoft YaHei',system-ui,sans-serif;--mono:'Geist Mono','SFMono-Regular',Consolas,'Liberation Mono',monospace;--round:18px}
 *{box-sizing:border-box}
 html{min-height:100%;-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100vh;color:var(--text);font:16px/1.5 'PingFang SC','Microsoft YaHei',system-ui,sans-serif;background:radial-gradient(ellipse at 45% 18%,#1b1824 0%,var(--page) 73%);-webkit-font-smoothing:antialiased}
+body{margin:0;min-height:100vh;color:var(--text);font:16px/1.5 var(--sans);background:radial-gradient(ellipse at 45% 18%,#1b1824 0%,var(--page) 73%);-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid #f7d694;outline-offset:4px}button:disabled{cursor:default}
 .sprite{position:absolute;width:0;height:0;overflow:hidden}.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none;pointer-events:none}
@@ -33,7 +34,7 @@ button:focus-visible{outline:3px solid #f7d694;outline-offset:4px}button:disable
   background:#83e5ab;box-shadow:0 0 3px #6bdf9d80,0 0 6px #59d68c38;pointer-events:none;
 }
 .tile{position:relative;display:grid;place-items:center;height:100%;width:100%;padding:0;background:none;border-radius:7px;user-select:none}
-.face,.flying-face{position:absolute;inset:0 0 4px;display:grid;place-items:center;isolation:isolate;border-radius:7px;border:1px solid #fff4dc;border-bottom:2px solid #cfbfa0;background:linear-gradient(155deg,#fff3d6,#edddbd);color:#38303c;box-shadow:0 4px 0 #b29a81,inset 0 0 0 2px #fff4da90,0 5px 4px #100b1980;font:400 calc(var(--card-w) * .62)/1 LetterPixel,var(--mono);text-shadow:1px 2px 0 #fff7df;transition:transform .12s,filter .12s;pointer-events:none}
+.face,.flying-face{position:absolute;inset:0 0 4px;display:grid;place-items:center;isolation:isolate;border-radius:7px;border:1px solid #fff4dc;border-bottom:2px solid #cfbfa0;background:linear-gradient(155deg,#fff3d6,#edddbd);color:#38303c;box-shadow:0 4px 0 #b29a81,inset 0 0 0 2px #fff4da90,0 5px 4px #100b1980;font:600 calc(var(--card-w) * .75)/1 var(--mono);text-shadow:0 1px 0 #fff7df90;transition:transform .12s,filter .12s;pointer-events:none}
 @media(hover:hover){.tile:hover:not(.empty):not(:disabled) .face{transform:translateY(-3px);filter:brightness(1.055)}}
 .tile:active:not(.empty) .face{transform:translateY(2px)}.tile.empty{outline:2px dashed #b397df;outline-offset:-5px;background:radial-gradient(ellipse,#342943,#201a2b);box-shadow:inset 0 2px 7px #110d19}.slot-mark{width:20px;height:3px;background:#ad8cd0;box-shadow:0 0 9px #b388cc88}
 .flying-face{height:calc(100% - 4px);z-index:5;pointer-events:none;animation:toss .42s cubic-bezier(.28,.72,.58,1) forwards}.face.land{animation:land .25s cubic-bezier(.2,.7,.3,1)}
@@ -42,14 +43,14 @@ button:focus-visible{outline:3px solid #f7d694;outline-offset:4px}button:disable
 .rack.good{animation:good .52s ease-out}.rack.bad{animation:bad .31s ease-out}.tile.hinted .face,.tile.hinted.empty{outline:3px solid var(--gold);outline-offset:2px}
 @keyframes good{0%,100%{transform:translateY(0)}20%{box-shadow:0 0 0 3px #ffdea0c9,0 0 32px #ffe09c5c;transform:translateY(-2px)}48%{transform:translateY(2px)}70%{transform:translateY(-1px)}}
 @keyframes bad{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
-.meaning{margin-top:13px;min-height:24px;color:#e6dcec;font-size:15px;letter-spacing:.5px;text-shadow:0 1px 5px #171320}.meaning .pos{font:italic 14px/1.4 Georgia,serif;color:#bcb0c9;margin-right:6px}
+.meaning{margin-top:13px;min-height:24px;color:#e6dcec;font-size:15px;letter-spacing:.5px;text-shadow:0 1px 5px #171320}.meaning .pos{font:500 14px/1.4 var(--sans);color:#bcb0c9;margin-right:6px}
 .goal-arrow{width:19px;height:25px;color:#c3add9;margin:12px 0 13px;filter:drop-shadow(0 2px #352b47)}
-.target-line{gap:10px;justify-content:center}.target-label{color:#d3c4dc;font-size:13px;letter-spacing:.6px;text-shadow:0 1px 4px #110c1a}.target-letters{display:flex;gap:5px}.target-letter{width:34px;height:37px;display:grid;place-items:center;border:1px solid #887494;color:#e6d9f1;background:#30283edb;box-shadow:inset 0 1px 0 #9f89ae24,0 2px 0 #241c30;border-radius:5px;font:400 18px/1 LetterPixel,var(--mono)}.target-meaning{margin-top:7px;font-size:13px;color:#d6c9de;text-shadow:0 1px 4px #130f1b}
+.target-line{gap:10px;justify-content:center}.target-label{color:#d3c4dc;font-size:13px;letter-spacing:.6px;text-shadow:0 1px 4px #110c1a}.target-letters{display:flex;gap:5px}.target-letter{width:34px;height:37px;display:grid;place-items:center;border:1px solid #887494;color:#e6d9f1;background:#30283edb;box-shadow:inset 0 1px 0 #9f89ae24,0 2px 0 #241c30;border-radius:5px;font:550 20px/1 var(--mono)}.target-meaning{margin-top:7px;font-size:13px;color:#d6c9de;text-shadow:0 1px 4px #130f1b}
 .panel{background:var(--panel);border:1px solid var(--panel-border);border-radius:var(--round);box-shadow:0 3px 13px #09070e14}
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:30px}
 h2{gap:9px;margin:0;font-size:17px;letter-spacing:.5px;line-height:1.4;font-weight:700}h2 .icon{width:20px;height:20px;color:var(--violet)}
 .small-button,.icon-button{border:1px solid #494154;background:#2c2737;color:#cfc6dd;border-radius:7px;justify-content:center}.small-button{font-size:13px;gap:6px;padding:4px 9px;min-height:29px}.small-button .icon{width:13px;height:13px}.icon-button{display:grid;place-items:center;width:34px;height:32px;padding:4px}.icon-button .icon{width:16px;height:16px}.icon-button:disabled{opacity:.42}
-.side{grid-area:side;min-width:0;display:flex;flex-direction:column;gap:18px}.stats-panel,.trail-panel{padding:20px 21px}.stats{display:grid;grid-template-columns:1fr 1px 1fr;align-items:center;gap:10px;text-align:center;border:1px solid #393343;border-radius:11px;background:#19171f;margin:19px 0 14px;padding:17px 0 14px}.stats>div{display:grid;justify-items:center;gap:7px}.stats i{height:35px;background:#3a3444}.stats span{font-size:13px;color:var(--muted)}.stat-number{font:400 28px/1 LetterPixel,var(--mono)}.moves{color:var(--gold)}.optimum{color:#c6aaf0}
+.side{grid-area:side;min-width:0;display:flex;flex-direction:column;gap:18px}.stats-panel,.trail-panel{padding:20px 21px}.stats{display:grid;grid-template-columns:1fr 1px 1fr;align-items:center;gap:10px;text-align:center;border:1px solid #393343;border-radius:11px;background:#19171f;margin:19px 0 14px;padding:17px 0 14px}.stats>div{display:grid;justify-items:center;gap:7px}.stats i{height:35px;background:#3a3444}.stats span{font-size:13px;color:var(--muted)}.stat-number{font:600 28px/1 var(--mono)}.moves{color:var(--gold)}.optimum{color:#c6aaf0}
 .hint-btn{width:100%;gap:9px;justify-content:center;min-height:43px;border-radius:9px;background:#f5d695;color:#3f3323;font-size:15px;font-weight:750;box-shadow:inset 0 1px 0 #fff1c7,0 3px 0 #a88b61;transition:background .13s,transform .13s}.hint-btn:hover{background:#ffe4ab}.hint-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #a88b61}.hint-btn .icon{width:18px;height:18px;stroke-width:2}
 .trail-panel{display:flex;flex:1;flex-direction:column;min-height:310px}.timeline{list-style:none;margin:24px 0 14px;padding:1px 1px 2px;max-height:285px;overflow:auto;scrollbar-width:thin;scrollbar-color:#51465f transparent}.timeline li{display:grid;grid-template-columns:13px minmax(0,1fr) auto;gap:0 11px;position:relative;padding:0 2px 22px 1px}.timeline li:not(:last-child):before{content:"";position:absolute;top:15px;bottom:-6px;left:6.5px;width:0;border-left:1px dashed #665474}.timeline li:last-child{padding-bottom:0}.node{position:relative;align-self:start;margin-top:6px;width:11px;height:11px;border:2px solid #a68ac5;background:#322a3e;border-radius:50%;box-shadow:0 0 0 3px var(--panel);z-index:1}.node.current{background:#c6a1ec;border-color:#d4b5f7}.end .node{border-color:#997d55;border-radius:2px;width:9px;height:9px;margin-left:1px;transform:rotate(45deg);margin-top:7px}.end.arrived .node{background:#f3d291}.word-record .word{font:700 20px/1.2 var(--mono);letter-spacing:1.8px;color:#eee6f8}.word-record .definition{font-size:13px;color:#aba3b9;margin-top:3px}.word-record .changed{color:var(--gold)}.end .word-record .word{color:#c5b9d1}.trail-tag{align-self:start;margin-top:1px;font-size:12px;line-height:18px;padding:0 6px;color:#d2b9ef;border:1px solid #584869;border-radius:4px;background:#332a3f}.end .trail-tag{color:#d7c5a4;border-color:#5a4d3e;background:#322d2b}.pending-track{align-items:center}.pending-track .node{width:7px;height:7px;border:1px solid #71617e;margin-left:2px;margin-top:7px}.empty-trace{width:max-content;display:flex;gap:5px;align-items:center;height:22px}.empty-trace i{width:5px;height:5px;background:#756581;border-radius:1px}
 .restart{justify-content:center;gap:7px;min-height:36px;border-top:1px solid #393242;border-radius:0;margin-top:auto;padding:13px 0 0;color:#b5aabe;font-size:13px}.restart:hover:not(:disabled){background:none;color:var(--text)}.restart .icon{width:15px;height:15px}.restart:disabled{color:#887f94}
@@ -59,7 +60,7 @@ dialog{width:min(420px,calc(100% - 32px));max-height:85dvh;padding:0;background:
 @media(min-width:1450px){.layout{padding-top:36px}.board{min-height:455px}.word-center{padding-top:120px}.mast-inner{min-height:92px}}
 @media(max-width:970px){.mast-inner{padding:12px 24px}.layout{padding:20px 24px 26px;grid-template-columns:minmax(0,1fr) minmax(235px,28%);gap:14px}.keyboard-panel{padding-left:15px;padding-right:15px}.side{gap:14px}.stats-panel,.trail-panel{padding:16px}.rack{--card-w:clamp(55px,6.8vw,72px)}.board{min-height:396px}.word-center{padding-top:103px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-.attempt{position:absolute;inset:0;display:grid;place-items:center;color:#ffb6aa;border-radius:7px;background:#3f2834;font:400 calc(var(--card-w) * .58)/1 LetterPixel,var(--mono);pointer-events:none;animation:bad-letter .55s ease-out forwards}
+.attempt{position:absolute;inset:0;display:grid;place-items:center;color:#ffb6aa;border-radius:7px;background:#3f2834;font:600 calc(var(--card-w) * .71)/1 var(--mono);pointer-events:none;animation:bad-letter .55s ease-out forwards}
 @keyframes bad-letter{0%,50%{opacity:1}100%{opacity:0}}
 
 .phone-score,.dock-actions,.undo-label,.hint-short{display:none}
@@ -88,7 +89,7 @@ dialog{width:min(420px,calc(100% - 32px));max-height:85dvh;padding:0;background:
   .level-tag::after{content:"";position:absolute;inset:-7px -5px -9px}
   .board h1{font-size:clamp(19px,5.6vw,26px);margin:7px 0 0;line-height:1.2;letter-spacing:1px}
   .phone-score{display:block;position:absolute;z-index:1;right:max(18px,var(--safe-r));top:15px;text-align:right;color:#f6e9d1;text-shadow:0 2px 3px #211b2c}
-  .phone-score div{font-size:13px;font-weight:600;line-height:1.3}.phone-score b{font:400 23px/1 LetterPixel,var(--mono);color:var(--gold)}
+  .phone-score div{font-size:13px;font-weight:600;line-height:1.3}.phone-score b{font:600 23px/1 var(--mono);color:var(--gold)}
   .phone-score span{font-size:12px;color:#d9cfe3;line-height:1.35}.phone-score strong{font-family:var(--mono);font-weight:600}
   .word-center{align-self:stretch;justify-content:center;min-width:0;padding:77px max(10px,var(--safe-r)) 25px max(10px,var(--safe-l))}
   .rack{--card-w:clamp(48px,17vw,83px);gap:6px;padding:7px 7px 9px;border-radius:12px}
@@ -199,7 +200,7 @@ dialog{width:min(420px,calc(100% - 32px));max-height:85dvh;padding:0;background:
 </svg>
 <header class="mast">
   <div class="mast-inner">
-    <div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MCA0NCIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBmaWxsPSIjNzk2NGE4IiBkPSJNMTUgN2g1VjVoMTF2Mmg1djRoNHY1aDJ2MTBoLTN2NWgtNXY0SDIwdi0yaC02di01aC0zVjE1aDJ2LTVoMnoiLz48cGF0aCBmaWxsPSIjYmVhM2ZiIiBkPSJNMTcgOGg1VjZoOXYzaDV2NGgzdjdsLTUgNi05IDRoLThsLTQtN3YtOWg0eiIvPjxwYXRoIGZpbGw9IiNkYWM2ZmYiIGQ9Ik0xOCAxMWg0VjloOHYyaC02djNoLTR2NGgtM3YtNGgxeiIvPjxwYXRoIGZpbGw9IiM5NTc4Y2IiIGQ9Ik0zMiAxNGg0djNoLTR6bS01IDJoNHYzaC00em03IDZoNHY0aC00eiIvPjxwYXRoIGZpbGw9IiMxYjE3MjkiIGQ9Ik01IDI5aDV2MWg3di0yaDd2LTNoNnYtM2g1di0zaDV2LTRoNHYxaDN2NWgtNHY0aC02djRoLTd2M2gtN3YzaC05djJINXoiLz48cGF0aCBmaWxsPSIjZTBjOGZjIiBkPSJNNSAyM2g0di0zaDR2M2gtM3YzSDd2NGg4di0yaDd2LTJoNnYtM2g2di0zaDV2LTNoNHYtNGgtNHYtM2g2djJoM3Y2aC0zdjNoLTR2M2gtNXYzaC02djNoLTd2M2gtN3YySDV2LTJIMnYtN2gzeiIvPjxwYXRoIGZpbGw9IiNmZmRiOTEiIGQ9Ik03IDVoMnYzaDN2Mkg5djNIN3YtM0g0VjhoM3pNNDIgMzFoMnYyaDJ2MmgtMnYyaC0ydi0yaC0ydi0yaDJ6Ii8+PC9zdmc+Cg==" width="50" height="44" alt=""><div><div class="brand-name">字间漫游</div><div class="brand-en" lang="en">LETTERSHIFT</div></div></div>
+    <div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MCA0NCIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBmaWxsPSIjNzk2NGE4IiBkPSJNMTUgN2g1VjVoMTF2Mmg1djRoNHY1aDJ2MTBoLTN2NWgtNXY0SDIwdi0yaC02di01aC0zVjE1aDJ2LTVoMnoiLz48cGF0aCBmaWxsPSIjYmVhM2ZiIiBkPSJNMTcgOGg1VjZoOXYzaDV2NGgzdjdsLTUgNi05IDRoLThsLTQtN3YtOWg0eiIvPjxwYXRoIGZpbGw9IiNkYWM2ZmYiIGQ9Ik0xOCAxMWg0VjloOHYyaC02djNoLTR2NGgtM3YtNGgxeiIvPjxwYXRoIGZpbGw9IiM5NTc4Y2IiIGQ9Ik0zMiAxNGg0djNoLTR6bS01IDJoNHYzaC00em03IDZoNHY0aC00eiIvPjxwYXRoIGZpbGw9IiMxYjE3MjkiIGQ9Ik01IDI5aDV2MWg3di0yaDd2LTNoNnYtM2g1di0zaDV2LTRoNHYxaDN2NWgtNHY0aC02djRoLTd2M2gtN3YzaC05djJINXoiLz48cGF0aCBmaWxsPSIjZTBjOGZjIiBkPSJNNSAyM2g0di0zaDR2M2gtM3YzSDd2NGg4di0yaDd2LTJoNnYtM2g2di0zaDV2LTNoNHYtNGgtNHYtM2g2djJoM3Y2aC0zdjNoLTR2M2gtNXYzaC02djNoLTd2M2gtN3YySDV2LTJIMnYtN2gzeiIvPjxwYXRoIGZpbGw9IiNmZmRiOTEiIGQ9Ik03IDVoMnYzaDN2Mkg5djNIN3YtM0g0VjhoM3pNNDIgMzFoMnYyaDJ2MmgtMnYyaC0ydi0yaC0ydi0yaDJ6Ii8+PC9zdmc+Cg==" width="50" height="44" alt=""><div><div class="brand-name">字间漫游</div><div class="brand-en" lang="en">lettershift</div></div></div>
     <div class="header-actions">
       <button class="header-button" id="soundBtn" type="button" aria-label="关闭音效" aria-pressed="true"><svg class="icon"><use href="#sound"/></svg><span>音效开</span></button>
       <button class="header-button" id="helpBtn" type="button"><svg class="icon"><use href="#help"/></svg><span>玩法</span></button>
@@ -6533,7 +6534,7 @@ globalThis.LETTER_WORDS = {
   }
   function message(text, mode = '') {
     feedback.className = 'feedback ' + mode;
-    feedback.textContent = text;
+    feedback.textContent = text.toLowerCase();
   }
   function animateRack(name) {
     rack.classList.remove('good', 'bad');
@@ -6549,10 +6550,10 @@ globalThis.LETTER_WORDS = {
         key.type = 'button';
         key.className = 'key';
         const face = document.createElement('span');
-        face.textContent = letter;
+        face.textContent = letter.toLowerCase();
         key.append(face);
         key.dataset.key = letter;
-        key.setAttribute('aria-label', '输入 ' + letter);
+        key.setAttribute('aria-label', '输入 ' + letter.toLowerCase());
         row.append(key);
       }
       keyboard.append(row);
@@ -6580,14 +6581,14 @@ globalThis.LETTER_WORDS = {
       button.dataset.slot = index;
       button.className = 'tile' + (index === selected ? ' empty' : '');
       button.setAttribute('aria-pressed', String(index === selected));
-      button.setAttribute('aria-label', '第 ' + (index + 1) + ' 格，' + (index === selected ? '空槽，点击放回 ' : '') + letter + (matched ? '，与目标字母吻合' : ''));
+      button.setAttribute('aria-label', '第 ' + (index + 1) + ' 格，' + (index === selected ? '空槽，点击放回 ' : '') + letter.toLowerCase() + (matched ? '，与目标字母吻合' : ''));
       button.disabled = won();
       if (selected === index) {
         button.innerHTML = '<span class="slot-mark"></span>';
       } else {
         const face = document.createElement('span');
         face.className = 'face' + (landed === index ? ' land' : '');
-        face.textContent = letter;
+        face.textContent = letter.toLowerCase();
         button.append(face);
       }
       if (clue && clue.index === index) button.classList.add('hinted');
@@ -6597,7 +6598,7 @@ globalThis.LETTER_WORDS = {
         ghost.className = 'flying-face';
         ghost.setAttribute('aria-hidden','true');
         ghost.style.setProperty('--direction', index < word.length / 2 ? -1 : 1);
-        ghost.textContent = letter;
+        ghost.textContent = letter.toLowerCase();
         ghost.addEventListener('animationend', () => ghost.remove(), {once:true});
         slot.append(ghost);
       }
@@ -6617,7 +6618,7 @@ globalThis.LETTER_WORDS = {
     function add(word, i, {end = false, arrived = false} = {}) {
       const li = document.createElement('li');
       if (end) li.className = 'end' + (arrived ? ' arrived' : '');
-      const wordHTML = [...word].map((ch, j) => i > 0 && path[i - 1][j] !== ch && (!end || arrived)
+      const wordHTML = [...word.toLowerCase()].map((ch, j) => i > 0 && path[i - 1][j] !== word[j] && (!end || arrived)
         ? '<span class="changed">' + ch + '</span>' : ch).join('');
       const label = end ? '目标' : i === 0 ? '起点' : '';
       const active = !end && i === path.length - 1;
@@ -6657,8 +6658,9 @@ globalThis.LETTER_WORDS = {
     byId('levelTitle').textContent = level.title;
     document.querySelector('.level-total').textContent = '/ ' + levels.length;
     byId('boardLevels').setAttribute('aria-label', '选择关卡，当前第 ' + (index + 1) + ' 关，共 ' + levels.length + ' 关');
-    byId('targetLetters').innerHTML = [...level.goal].map(c => '<span class="target-letter">' + c + '</span>').join('');
-    byId('targetLetters').setAttribute('aria-label',level.goal);
+    const goalLabel = level.goal.toLowerCase();
+    byId('targetLetters').innerHTML = [...goalLabel].map(c => '<span class="target-letter">' + c + '</span>').join('');
+    byId('targetLetters').setAttribute('aria-label', goalLabel);
     byId('targetMeaning').textContent = meaning(level.goal);
     rack.classList.remove('good','bad');
     renderState();
@@ -6689,7 +6691,7 @@ globalThis.LETTER_WORDS = {
     tile.querySelector('.attempt')?.remove();
     const attempt = document.createElement('span');
     attempt.className = 'attempt';
-    attempt.textContent = letter;
+    attempt.textContent = letter.toLowerCase();
     attempt.addEventListener('animationend', () => attempt.remove(), {once:true});
     tile.append(attempt);
     message(text, 'error');
@@ -6760,10 +6762,10 @@ globalThis.LETTER_WORDS = {
   }
   function closeModal() { dialog.close(); }
   function helpDialog() {
-    modal(decorateModal('help') + '<h2 id="dialogTitle">怎么玩？</h2><ol class="help-steps"><li>点一张字母卡，把它从凹槽里拿出来。</li><li>按一个不同的字母，拼成词库中的英文单词。手机用屏幕键盘，电脑也可直接打字。</li><li>卡片下的绿灯表示这个字母已对位。重复换词，直到拼出上方的目标单词。</li></ol><div class="sample">COLD → GOLD → GOOD</div><p class="footnote">每步只换一个字母。走远了可以撤回，卡住时可以点提示。电脑可用数字 1–5 选卡、Esc 放回。</p><button class="hint-btn" data-action="close">开始换词</button>');
+    modal(decorateModal('help') + '<h2 id="dialogTitle">怎么玩？</h2><ol class="help-steps"><li>点一张字母卡，把它从凹槽里拿出来。</li><li>按一个不同的字母，拼成词库中的英文单词。手机用屏幕键盘，电脑也可直接打字。</li><li>卡片下的绿灯表示这个字母已对位。重复换词，直到拼出上方的目标单词。</li></ol><div class="sample">cold → gold → good</div><p class="footnote">每步只换一个字母。走远了可以撤回，卡住时可以点提示。电脑可用数字 1–5 选卡、esc 放回。</p><button class="hint-btn" data-action="close">开始换词</button>');
   }
   function historyDialog() {
-    modal('<h2 id="dialogTitle">变词轨迹</h2><p class="history-summary">' + level.start + ' → ' + level.goal + ' · 已走 ' + steps() + ' 步</p><ol class="timeline sheet-trail" aria-label="换词记录">' + trail.innerHTML + '</ol><button type="button" class="restart" data-action="ask-restart"' + (!steps() && selected === null ? ' disabled' : '') + '>' + icon('restart') + '重新开始本关</button>');
+    modal('<h2 id="dialogTitle">变词轨迹</h2><p class="history-summary">' + level.start.toLowerCase() + ' → ' + level.goal.toLowerCase() + ' · 已走 ' + steps() + ' 步</p><ol class="timeline sheet-trail" aria-label="换词记录">' + trail.innerHTML + '</ol><button type="button" class="restart" data-action="ask-restart"' + (!steps() && selected === null ? ' disabled' : '') + '>' + icon('restart') + '重新开始本关</button>');
     dialog.classList.add('history-open');
     const list = dialog.querySelector('.sheet-trail');
     list.scrollTop = list.scrollHeight;
@@ -6780,7 +6782,7 @@ globalThis.LETTER_WORDS = {
       return '<button type="button" class="level-choice' + (active ? ' active' : '') + '" data-level="' + i + '"' +
         (active ? ' aria-current="step"' : '') + '><span class="choice-number">' + pad(i + 1) + '</span>' +
         '<span><span class="choice-title">' + item.title + '</span><span class="choice-words">' +
-        item.start + ' → ' + item.goal + '</span></span><span class="choice-state">' + status + '</span></button>';
+        item.start.toLowerCase() + ' → ' + item.goal.toLowerCase() + '</span></span><span class="choice-state">' + status + '</span></button>';
     }).join('');
     const paging = '<nav class="level-pages" aria-label="关卡分页"><button type="button" class="small-button" data-page="' +
       (page - 1) + '"' + (page === 0 ? ' disabled' : '') + '>上一页</button><span aria-live="polite">' +
@@ -6808,11 +6810,11 @@ globalThis.LETTER_WORDS = {
     if (!phoneLayout.matches) document.querySelector('.board').scrollIntoView({block:'nearest'});
   }
   function winDialog() {
-    modal(decorateModal('flag',true) + '<h2 id="dialogTitle">抵达终点！</h2><p>你用 <b>' + steps() + '</b> 步，把 ' + level.start + ' 变成了 ' + level.goal + '。' + (steps() === distance(level.start, level.goal) ? '这是一条最短路线。' : '本关最少可用 ' + distance(level.start, level.goal) + ' 步。') + '</p><div class="win-chain">' + path.join(' → ') + '</div><button class="hint-btn" data-action="advance">' + (saves.active === levels.length - 1 ? '开始新一局' : '进入下一关') + '</button><button class="win-extra" data-action="view-trail">看看我的轨迹</button>');
+    modal(decorateModal('flag',true) + '<h2 id="dialogTitle">抵达终点！</h2><p>你用 <b>' + steps() + '</b> 步，把 ' + level.start.toLowerCase() + ' 变成了 ' + level.goal.toLowerCase() + '。' + (steps() === distance(level.start, level.goal) ? '这是一条最短路线。' : '本关最少可用 ' + distance(level.start, level.goal) + ' 步。') + '</p><div class="win-chain">' + path.join(' → ').toLowerCase() + '</div><button class="hint-btn" data-action="advance">' + (saves.active === levels.length - 1 ? '开始新一局' : '进入下一关') + '</button><button class="win-extra" data-action="view-trail">看看我的轨迹</button>');
   }
   function restart() {
     if (!steps()) { cancelPick(); return; }
-    modal(decorateModal('restart') + '<h2 id="dialogTitle">重新开始这关？</h2><p>当前轨迹将清空，从 ' + level.start + ' 再出发。已创造的最佳步数会保留。</p><button class="hint-btn" data-action="restart">重新开始</button><button class="win-extra" data-action="close">继续这一局</button>');
+    modal(decorateModal('restart') + '<h2 id="dialogTitle">重新开始这关？</h2><p>当前轨迹将清空，从 ' + level.start.toLowerCase() + ' 再出发。已创造的最佳步数会保留。</p><button class="hint-btn" data-action="restart">重新开始</button><button class="win-extra" data-action="close">继续这一局</button>');
   }
   function celebrate() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
