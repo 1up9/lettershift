@@ -28,6 +28,10 @@ button:focus-visible{outline:3px solid #f7d694;outline-offset:4px}button:disable
 .word-center{display:flex;flex-direction:column;align-items:center;position:relative;padding:108px 12px 35px}
 .rack{--card-w:clamp(61px,6.1vw,85px);--card-h:calc(var(--card-w) * 1.13);display:flex;gap:7px;padding:8px 9px 10px;border:1px solid #706078;border-bottom-color:#867293;border-radius:14px;background:linear-gradient(#1a1526,#2a2338);box-shadow:0 4px 0 #171320c9,0 10px 19px #14102170,inset 0 2px 4px #100a1c;position:relative;isolation:isolate}
 .slot{position:relative;width:var(--card-w);height:var(--card-h);background:#15121f;box-shadow:inset 0 3px 6px #0c0912,inset 0 0 0 1px #3d3449;border-radius:7px}
+.slot.is-matched::after{
+  content:"";position:absolute;left:23%;right:23%;bottom:-5px;height:2px;border-radius:2px;
+  background:#83e5ab;box-shadow:0 0 3px #6bdf9d80,0 0 6px #59d68c38;pointer-events:none;
+}
 .tile{position:relative;display:grid;place-items:center;height:100%;width:100%;padding:0;background:none;border-radius:7px;user-select:none}
 .face,.flying-face{position:absolute;inset:0 0 4px;display:grid;place-items:center;isolation:isolate;border-radius:7px;border:1px solid #fff4dc;border-bottom:2px solid #cfbfa0;background:linear-gradient(155deg,#fff3d6,#edddbd);color:#38303c;box-shadow:0 4px 0 #b29a81,inset 0 0 0 2px #fff4da90,0 5px 4px #100b1980;font:400 calc(var(--card-w) * .62)/1 LetterPixel,var(--mono);text-shadow:1px 2px 0 #fff7df;transition:transform .12s,filter .12s;pointer-events:none}
 @media(hover:hover){.tile:hover:not(.empty):not(:disabled) .face{transform:translateY(-3px);filter:brightness(1.055)}}
@@ -39,7 +43,7 @@ button:focus-visible{outline:3px solid #f7d694;outline-offset:4px}button:disable
 @keyframes good{0%,100%{transform:translateY(0)}20%{box-shadow:0 0 0 3px #ffdea0c9,0 0 32px #ffe09c5c;transform:translateY(-2px)}48%{transform:translateY(2px)}70%{transform:translateY(-1px)}}
 @keyframes bad{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 .meaning{margin-top:13px;min-height:24px;color:#e6dcec;font-size:15px;letter-spacing:.5px;text-shadow:0 1px 5px #171320}.meaning .pos{font:italic 14px/1.4 Georgia,serif;color:#bcb0c9;margin-right:6px}
-.down-arrow{width:19px;height:25px;color:#c3add9;margin:12px 0 13px;filter:drop-shadow(0 2px #352b47)}
+.goal-arrow{width:19px;height:25px;color:#c3add9;margin:12px 0 13px;filter:drop-shadow(0 2px #352b47)}
 .target-line{gap:10px;justify-content:center}.target-label{color:#d3c4dc;font-size:13px;letter-spacing:.6px;text-shadow:0 1px 4px #110c1a}.target-letters{display:flex;gap:5px}.target-letter{width:34px;height:37px;display:grid;place-items:center;border:1px solid #887494;color:#e6d9f1;background:#30283edb;box-shadow:inset 0 1px 0 #9f89ae24,0 2px 0 #241c30;border-radius:5px;font:400 18px/1 LetterPixel,var(--mono)}.target-meaning{margin-top:7px;font-size:13px;color:#d6c9de;text-shadow:0 1px 4px #130f1b}
 .panel{background:var(--panel);border:1px solid var(--panel-border);border-radius:var(--round);box-shadow:0 3px 13px #09070e14}
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:30px}
@@ -90,7 +94,7 @@ dialog{width:min(420px,calc(100% - 32px));max-height:85dvh;padding:0;background:
   .rack{--card-w:clamp(48px,17vw,83px);gap:6px;padding:7px 7px 9px;border-radius:12px}
   .rack.five{--card-w:clamp(44px,15vw,70px);gap:5px}
   .meaning{font-size:15px;margin-top:11px;min-height:23px}
-  .down-arrow{width:17px;height:23px;margin:8px 0 10px}
+  .goal-arrow{width:17px;height:23px;margin:8px 0 10px}
   .target-letter{width:30px;height:33px;font-size:16px}
   .target-meaning{margin-top:6px;font-size:13px}
   .keyboard-panel{
@@ -118,6 +122,9 @@ dialog{width:min(420px,calc(100% - 32px));max-height:85dvh;padding:0;background:
   .history-open h2{margin-bottom:0}.history-open .history-summary{margin:2px 0 16px;color:#cabaD9;font-size:14px}
   .sheet-trail{margin:12px 0 16px}
 }
+@media (max-width:730px) and (orientation:portrait){
+  .word-center{justify-content:flex-end;padding-bottom:clamp(16px,4vh,36px)}
+}
 @media (max-width:730px) and (max-height:710px){
   .mast-inner{min-height:46px;padding-block:0}
   .board{min-height:222px}
@@ -126,7 +133,7 @@ dialog{width:min(420px,calc(100% - 32px));max-height:85dvh;padding:0;background:
   .word-center{padding-top:59px;padding-bottom:15px}
   .rack{--card-w:clamp(45px,15.2vw,64px);gap:5px;padding:5px 6px 7px}
   .rack.five{--card-w:clamp(44px,14vw,58px)}
-  .meaning{font-size:14px;min-height:20px;margin-top:6px}.down-arrow{width:14px;height:17px;margin:4px 0 6px}
+  .meaning{font-size:14px;min-height:20px;margin-top:6px}.goal-arrow{width:14px;height:17px;margin:4px 0 6px}
   .target-letter{width:26px;height:27px;font-size:14px}.target-meaning{font-size:12px;margin-top:3px}
   .dock-actions{margin-top:6px}.keyboard-panel{padding-top:2px}
 }
@@ -139,7 +146,7 @@ dialog{width:min(420px,calc(100% - 32px));max-height:85dvh;padding:0;background:
   .word-center{padding:53px 8px max(9px,var(--safe-b)) max(8px,var(--safe-l))}
   .rack{--card-w:clamp(38px,6.7vw,66px);gap:4px;padding:5px 5px 7px}
   .rack.five{--card-w:clamp(38px,5.9vw,57px);gap:4px}
-  .meaning{font-size:13px;min-height:18px;margin-top:5px}.down-arrow{width:13px;height:16px;margin:3px 0 5px}
+  .meaning{font-size:13px;min-height:18px;margin-top:5px}.goal-arrow{width:13px;height:16px;margin:3px 0 5px}
   .target-letter{width:24px;height:25px;font-size:13px}.target-meaning{margin-top:2px;font-size:12px}
   .keyboard-panel{border-top:0;border-left:1px solid #50475e;justify-content:center;padding:4px max(5px,var(--safe-r)) max(6px,var(--safe-b)) 4px}
   .key{height:44px}.dock-actions{margin-top:6px;gap:5px;padding:0 2px}.feedback{font-size:12px}
@@ -155,7 +162,7 @@ dialog{width:min(420px,calc(100% - 32px));max-height:85dvh;padding:0;background:
   .phone-score{top:7px;right:max(10px,var(--safe-r));display:flex;gap:5px;align-items:baseline}
   .phone-score b{font-size:18px}.phone-score span,.phone-score div{font-size:11px}
   .word-center{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;align-items:center;column-gap:7px;padding-top:41px;padding-bottom:6px}
-  .word-center>.rack,.word-center>.meaning,.word-center>.down-arrow{grid-column:1/-1;justify-self:center}
+  .word-center>.rack,.word-center>.meaning,.word-center>.goal-arrow{grid-column:1/-1;justify-self:center}
   .word-center>.target-line{grid-column:1;justify-self:end}
   .target-meaning{grid-column:2;font-size:11px;margin:0}
   .feedback{margin-bottom:1px}.dock-actions{margin-top:3px}
@@ -207,18 +214,18 @@ dialog{width:min(420px,calc(100% - 32px));max-height:85dvh;padding:0;background:
       <div><b id="phoneMoves">0</b> 步</div><span>最少 <strong id="phoneOptimal">–</strong> 步</span>
     </div>
     <div class="word-center">
-      <div class="rack" id="rack" role="group" aria-label="当前单词，点选一个字母"></div>
-      <div class="meaning" id="currentMeaning"></div>
-      <svg class="down-arrow" viewBox="0 0 20 25" fill="none" aria-hidden="true"><path d="M10 2v2m0 4v12m-5-5 5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"/></svg>
       <div class="target-line"><div class="target-letters" id="targetLetters"></div></div>
       <div class="target-meaning">目标单词 · <span id="targetMeaning"></span></div>
+      <svg class="goal-arrow" viewBox="0 0 20 25" fill="none" aria-hidden="true"><path d="M10 23v-2m0-4V5m-5 5 5-5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"/></svg>
+      <div class="rack" id="rack" role="group" aria-label="当前单词，点选一个字母"></div>
+      <div class="meaning" id="currentMeaning"></div>
     </div>
     <div class="celebration" id="celebration" aria-hidden="true"></div>
   </section>
   <section class="panel keyboard-panel" aria-labelledby="keyboardTitle">
     <div class="panel-head keyboard-head"><h2 id="keyboardTitle"><svg class="icon"><use href="#i-keyboard"/></svg>字母键盘</h2><span class="physical">支持实体键盘</span></div>
     <div id="keyboard" aria-label="屏幕字母键盘"></div>
-    <p id="feedback" class="feedback" role="status" aria-live="polite">点击上方任意一张字母卡，开始换词</p>
+    <p id="feedback" class="feedback" role="status" aria-live="polite">点一张字母卡，开始换词</p>
     <div class="dock-actions" id="dockActions">
       <button type="button" class="dock-button" id="trailBtn"><svg class="icon"><use href="#i-trail"/></svg>轨迹</button>
     </div>
@@ -5832,7 +5839,7 @@ globalThis.LETTER_WORDS = {
 (() => {
   "use strict";
 
-  // Reviewed everyday words, with a stricter frequency floor used to select beginner routes.
+  // Reviewed everyday words used to prefer familiar hint routes.
   const familiar = new Set((
     "ABLE ABOUT ABOVE ACID ACTED ACTOR ACTS ADDED ADDS ADMIT ADULT AFTER AGAIN AGED AGES AGREE " +
     "AHEAD AIMED AIMS ALARM ALBUM ALIKE ALIVE ALLOW ALONE ALONG ALSO AMONG ANGEL ANGER ANGLE " +
@@ -5919,13 +5926,6 @@ globalThis.LETTER_WORDS = {
     "WISH WITCH WITH WIVES WOKE WOLF WOMAN WOMEN WOOD WOODS WORD WORDS WORE WORK WORKS WORLD " +
     "WORN WORRY WORSE WORST WORTH WOULD WOUND WRAP WRIST WRITE WRONG WROTE YARD YARDS YEAR " +
     "YEARS YOGA YOUNG YOUR YOURS YOUTH ZERO ZONE ZONES"
-  ).split(" "));
-  // Beginner pairs have multiple three-step high-frequency solutions and at least four four-step ones.
-  const beginnerPairs = new Set((
-    "FEED-FULL FEES-FULL FALL-FEET FEET-FILL FEET-FULL BALL-FEEL FEEL-WALL FEEL-TALL FELL-TALK " +
-    "FELL-WALK BALL-FILM BELL-FILM FILM-WALL CELL-TALK CALL-FEEL CELL-WALK BILL-FEEL FILM-TALL " +
-    "FELT-FUEL FILM-WELL FUEL-TELL FUEL-WELL TALK-WELL FILM-TELL FILL-TALK FEEL-WILL FILM-HALL " +
-    "TELL-WALK FILL-WALK FEEL-TILL"
   ).split(" "));
   const levelPool = [
     ["BALL BELL BELT BEAT", "拍球的节奏"],
@@ -6288,7 +6288,7 @@ globalThis.LETTER_WORDS = {
     const route = words.split(" ");
     const start = route[0];
     const goal = route[route.length - 1];
-    return { start, goal, route, title, beginner: beginnerPairs.has(start + "-" + goal) };
+    return { start, goal, route, title };
   });
 
   const normalize = value => typeof value === "string" ? value.toUpperCase() : "";
@@ -6410,30 +6410,26 @@ globalThis.LETTER_WORDS = {
   const { levelPool, valid, meaning, distance, next } = globalThis.LadderEngine;
   const byId = id => document.getElementById(id);
   const icon = id => '<svg class="icon" aria-hidden="true"><use href="#' + id + '"/></svg>';
-  const storageKey = 'lettershift.progress.2';
+  const storageKey = 'lettershift.progress.3';
   const pad = n => String(n).padStart(2, '0');
   const differences = (a, b) => Array.from(a).filter((c, i) => c !== b[i]).length;
   const pairKey = item => item.start + '-' + item.goal;
   const byPair = new Map(levelPool.map(item => [pairKey(item), item]));
-  const starters = levelPool.filter(item => item.beginner);
-  const regular = levelPool.filter(item => !item.beginner);
   const saves = { order: [], active: 0, sound: true, paths: {}, best: {} };
   let levels;
 
   function drawOrder() {
-    const deck = regular.map(pairKey);
+    const deck = Array.from(byPair.keys());
     for (let i = deck.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [deck[i], deck[j]] = [deck[j], deck[i]];
     }
-    const starter = starters[Math.floor(Math.random() * starters.length)];
-    return [pairKey(starter), ...deck];
+    return deck;
   }
 
-  function validOrder(order) {
-    return Array.isArray(order) && order.length === regular.length + 1 &&
-      new Set(order).size === order.length &&
-      order.every((key, i) => byPair.has(key) && Boolean(byPair.get(key).beginner) === (i === 0));
+  function knownOrder(order) {
+    return Array.isArray(order) && order.length > 0 && order.length <= byPair.size &&
+      new Set(order).size === order.length && order.every(key => byPair.has(key));
   }
 
   function useOrder(order) {
@@ -6462,29 +6458,40 @@ globalThis.LETTER_WORDS = {
   function readSave(key) {
     try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
   }
-  const old = readSave(storageKey);
-  const preferences = old ?? readSave('lettershift.progress.1');
+  const saved = readSave(storageKey);
+  const previous = saved ?? readSave('lettershift.progress.2');
+  const preferences = previous ?? readSave('lettershift.progress.1');
   if (typeof preferences?.sound === 'boolean') saves.sound = preferences.sound;
 
   for (const [key, item] of byPair) {
-    const best = old?.best?.[key];
+    const best = previous?.best?.[key];
     if (Number.isSafeInteger(best) && best >= item.route.length - 1) saves.best[key] = best;
-  }
-  if (validOrder(old?.order)) {
-    useOrder(old.order);
-    if (Number.isInteger(old.active) && levels[old.active]) saves.active = old.active;
-    for (const key of saves.order) {
-      const item = byPair.get(key);
-      const savedPath = old.paths?.[key];
-      if (Array.isArray(savedPath) && savedPath[0] === item.start &&
-        savedPath.every((word, i) => typeof word === 'string' && word === word.toUpperCase() &&
-          word.length === item.start.length && valid(word) &&
-          (!i || (savedPath[i - 1] !== item.goal && differences(word, savedPath[i - 1]) === 1)))) {
-        saves.paths[key] = savedPath;
-      }
+    const savedPath = previous?.paths?.[key];
+    if (Array.isArray(savedPath) && savedPath[0] === item.start &&
+      savedPath.every((word, i) => typeof word === 'string' && word === word.toUpperCase() &&
+        word.length === item.start.length && valid(word) &&
+        (!i || (savedPath[i - 1] !== item.goal && differences(word, savedPath[i - 1]) === 1)))) {
+      saves.paths[key] = savedPath;
     }
+  }
+
+  if (knownOrder(saved?.order) && saved.order.length === byPair.size) {
+    useOrder(saved.order);
+    if (Number.isInteger(saved.active) && levels[saved.active]) saves.active = saved.active;
   } else {
-    useOrder(drawOrder());
+    const deck = drawOrder();
+    if (!saved && knownOrder(previous?.order)) {
+      // Keep played puzzles at their previous positions; unseen puzzles stay shuffled.
+      const active = previous.active;
+      if (Number.isInteger(active) && active >= 0 && active < previous.order.length) saves.active = active;
+      previous.order.forEach((key, index) => {
+        const played = saves.paths[key]?.length > 1;
+        if (!played && !(index === saves.active && saves.active > 0)) return;
+        const drawnIndex = deck.indexOf(key);
+        [deck[index], deck[drawnIndex]] = [deck[drawnIndex], deck[index]];
+      });
+    }
+    useOrder(deck);
   }
 
   let level, path, selected = null, clue = null, audio = null, winTimer = null;
@@ -6563,13 +6570,14 @@ globalThis.LETTER_WORDS = {
     rack.innerHTML = '';
     [...word].forEach((letter, index) => {
       const slot = document.createElement('div');
-      slot.className = 'slot';
+      const matched = index !== selected && letter === level.goal[index];
+      slot.className = matched ? 'slot is-matched' : 'slot';
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.slot = index;
       button.className = 'tile' + (index === selected ? ' empty' : '');
       button.setAttribute('aria-pressed', String(index === selected));
-      button.setAttribute('aria-label', '第 ' + (index + 1) + ' 格，' + (index === selected ? '空槽，点击放回 ' : '') + letter);
+      button.setAttribute('aria-label', '第 ' + (index + 1) + ' 格，' + (index === selected ? '空槽，点击放回 ' : '') + letter + (matched ? '，与目标字母吻合' : ''));
       button.disabled = won();
       if (selected === index) {
         button.innerHTML = '<span class="slot-mark"></span>';
@@ -6651,7 +6659,7 @@ globalThis.LETTER_WORDS = {
     byId('targetMeaning').textContent = meaning(level.goal);
     rack.classList.remove('good','bad');
     renderState();
-    message(won() ? '已抵达目标！可以继续挑战其他关卡。' : steps() ? '已恢复到 ' + current() + '，选一张字母卡继续。' : '点击上方任意一张字母卡，开始换词', won() ? 'success' : '');
+    message(won() ? '已抵达目标！可以继续挑战其他关卡。' : steps() ? '已恢复到 ' + current() + '，选一张字母卡继续。' : '点一张字母卡，开始换词', won() ? 'success' : '');
     persist();
   }
   function cancelPick() {
@@ -6691,7 +6699,7 @@ globalThis.LETTER_WORDS = {
       setTimeout(() => key.classList.remove('pressed'), 120);
     }
     if (selected === null) {
-      message('先点上方要换掉的字母，再输入新字母。');
+      message('先点要换掉的字母卡，再输入新字母。');
       return;
     }
     const word = current();
@@ -6749,7 +6757,7 @@ globalThis.LETTER_WORDS = {
   }
   function closeModal() { dialog.close(); }
   function helpDialog() {
-    modal(decorateModal('help') + '<h2 id="dialogTitle">怎么玩？</h2><ol class="help-steps"><li>点一张字母卡，把它从凹槽里拿出来。</li><li>按一个不同的字母，拼成词库中的英文单词。手机用屏幕键盘，电脑也可直接打字。</li><li>重复换词，直到拼出下方的目标单词。</li></ol><div class="sample">COLD → GOLD → GOOD</div><p class="footnote">每步只换一个字母。走远了可以撤回，卡住时可以点提示。电脑可用数字 1–5 选卡、Esc 放回。</p><button class="hint-btn" data-action="close">开始换词</button>');
+    modal(decorateModal('help') + '<h2 id="dialogTitle">怎么玩？</h2><ol class="help-steps"><li>点一张字母卡，把它从凹槽里拿出来。</li><li>按一个不同的字母，拼成词库中的英文单词。手机用屏幕键盘，电脑也可直接打字。</li><li>卡片下的绿灯表示这个字母已对位。重复换词，直到拼出上方的目标单词。</li></ol><div class="sample">COLD → GOLD → GOOD</div><p class="footnote">每步只换一个字母。走远了可以撤回，卡住时可以点提示。电脑可用数字 1–5 选卡、Esc 放回。</p><button class="hint-btn" data-action="close">开始换词</button>');
   }
   function historyDialog() {
     modal('<h2 id="dialogTitle">变词轨迹</h2><p class="history-summary">' + level.start + ' → ' + level.goal + ' · 已走 ' + steps() + ' 步</p><ol class="timeline sheet-trail" aria-label="换词记录">' + trail.innerHTML + '</ol><button type="button" class="restart" data-action="ask-restart"' + (!steps() && selected === null ? ' disabled' : '') + '>' + icon('restart') + '重新开始本关</button>');
@@ -6780,7 +6788,7 @@ globalThis.LETTER_WORDS = {
   }
   function askNewRun() {
     modal(decorateModal('restart') + '<h2 id="dialogTitle">开始新一局？</h2>' +
-      '<p>重新抽取新手首关，打乱后续关卡。本局轨迹将清空，最佳步数会保留。</p>' +
+      '<p>全部 ' + levelPool.length + ' 对词将重新洗牌，同一局内每对只出现一次。本局轨迹将清空，最佳步数会保留。</p>' +
       '<button type="button" class="hint-btn" data-action="new-run">开始新一局</button>' +
       '<button type="button" class="win-extra" data-action="close">继续这一局</button>');
   }
