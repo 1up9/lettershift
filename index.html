@@ -122,12 +122,9 @@ dialog{width:min(420px,calc(100% - 32px));max-height:85dvh;padding:0;background:
   .history-open h2{margin-bottom:0}.history-open .history-summary{margin:2px 0 16px;color:#cabaD9;font-size:14px}
   .sheet-trail{margin:12px 0 16px}
 }
-@media (max-width:730px) and (orientation:portrait){
-  .word-center{justify-content:flex-end;padding-bottom:clamp(16px,4vh,36px)}
-}
 @media (max-width:730px) and (max-height:710px){
   .mast-inner{min-height:46px;padding-block:0}
-  .board{min-height:222px}
+  .board{min-height:222px;--heading-clearance:59px}
   .board-heading{top:8px}.phone-score{top:10px}
   .board h1{font-size:18px;margin-top:4px}
   .word-center{padding-top:59px;padding-bottom:15px}
@@ -156,7 +153,7 @@ dialog{width:min(420px,calc(100% - 32px));max-height:85dvh;padding:0;background:
   .scene{background-position:center 10%}
 }
 @media (max-width:730px) and (max-height:540px) and (orientation:portrait){
-  .board{min-height:176px}
+  .board{min-height:176px;--heading-clearance:41px}
   .board-heading{display:flex;align-items:center;gap:7px;left:max(11px,var(--safe-l));top:6px}
   .board h1{font-size:15px;letter-spacing:0;margin:0}
   .phone-score{top:7px;right:max(10px,var(--safe-r));display:flex;gap:5px;align-items:baseline}
@@ -166,6 +163,12 @@ dialog{width:min(420px,calc(100% - 32px));max-height:85dvh;padding:0;background:
   .word-center>.target-line{grid-column:1;justify-self:end}
   .target-meaning{grid-column:2;font-size:11px;margin:0}
   .feedback{margin-bottom:1px}.dock-actions{margin-top:3px}
+}
+
+@media (max-width:730px) and (orientation:portrait), (max-width:1024px) and (pointer:coarse) and (orientation:portrait){
+  /* Center the entire stack in the scene. On short screens the title still needs room. */
+  .board{grid-template-rows:minmax(var(--heading-clearance,77px),1fr) auto minmax(6px,1fr)}
+  .word-center{grid-row:2;padding-block:0}
 }
 
 .level-pages{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;color:#cabaD9;font:500 14px var(--mono)}
