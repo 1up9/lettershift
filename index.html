@@ -238,10 +238,7 @@ dialog{width:min(420px,calc(100% - 32px));max-height:85dvh;padding:0;background:
 @media(prefers-reduced-motion:reduce){.card-solid-flight{display:none!important}}
 .coach-target{position:relative;z-index:5}
 .coach-hand{position:absolute;left:50%;top:100%;transform:translateX(-50%);pointer-events:none;user-select:none;font:normal clamp(54px,9vw,75px)/1 "Apple Color Emoji","Segoe UI Emoji",sans-serif;filter:drop-shadow(0 2px 3px #17101e80)}
-.coach-hand svg{display:none}
-.key .coach-hand{top:calc(100% - .12em)}
-.key .coach-hand svg{display:block;width:1em;height:1em}
-.key .coach-hand .card-pointer{display:none}
+.key .coach-hand{top:calc(100% - .12em);margin-left:var(--tip-offset,0em)}
 @media(prefers-reduced-motion:no-preference){.coach-hand{animation:coach-point .9s ease-in-out infinite alternate}}
 @keyframes coach-point{from{transform:translate(-50%,10px)}to{transform:translate(-50%,0)}}
 </style>
@@ -7248,14 +7245,31 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const coachHand = document.createElement('i');
   coachHand.className = 'coach-hand';
-  // The keyboard pointer's fingertip sits at x=32 in its 64-unit viewBox.
-  coachHand.innerHTML = `<span class="card-pointer">👆</span>
-    <svg viewBox="0 0 64 64" aria-hidden="true">
-      <path fill="#ffce55" stroke="#cb882b" stroke-width="1.6" stroke-linejoin="round"
-        d="M27 32V8Q27 2 32 2Q37 2 37 8V25Q40 21 44 24L46 28Q50 25 53 29L55 33Q60 31 60 38V44Q60 54 52 59L52 62H30V58Q24 56 21 51L10 36Q7 31 11 28Q14 25 18 29L27 38Z"/>
-      <path fill="none" stroke="#d99730" stroke-width="1.6" stroke-linecap="round"
-        d="M37 25v9m9-6v8m9-3v6"/>
-    </svg>`;
+  coachHand.textContent = '👆';
+  // Emoji artwork varies by platform. Locate the raised fingertip in the
+  // top strip of the native glyph and offset the keyboard pointer in ems.
+  function alignKeyboardPointer() {
+    if (coachHand.style.getPropertyValue('--tip-offset')) return;
+    const size = 96;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size * 2;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.font = size + 'px ' + getComputedStyle(coachHand).fontFamily;
+    ctx.textAlign = 'center';
+    ctx.fillText(coachHand.textContent, size, size * 1.4);
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let top = canvas.height, sum = 0, count = 0;
+    for (let y = 0; y < Math.min(canvas.height, top + 4); y++) {
+      for (let x = 0; x < canvas.width; x++) {
+        if (pixels[(y * canvas.width + x) * 4 + 3] < 128) continue;
+        top = Math.min(top, y);
+        sum += x + 0.5;
+        count++;
+      }
+    }
+    if (count) coachHand.style.setProperty('--tip-offset', (1 - sum / count / size) + 'em');
+  }
   coachHand.setAttribute('aria-hidden', 'true');
   let tutorial = null;
   function coachPrompt() {
@@ -7270,6 +7284,7 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
       : keyboard.querySelector('[data-key="' + tutorial.letter + '"]');
     target.classList.add('coach-target');
     target.append(coachHand);
+    if (selected !== null) alignKeyboardPointer();
   }
   function setRackSize(size) {
     if (rack.children.length === size) return;
