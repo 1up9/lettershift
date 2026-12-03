@@ -3,7 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#12111a">
+  <meta name="theme-color" content="#1c1b39">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>字间漫游 · lettershift</title>
   <meta name="description" content="每次替换一张字母卡，在像素星空下，把起点变成目标单词。">
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MCA0NCIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBmaWxsPSIjNzk2NGE4IiBkPSJNMTUgN2g1VjVoMTF2Mmg1djRoNHY1aDJ2MTBoLTN2NWgtNXY0SDIwdi0yaC02di01aC0zVjE1aDJ2LTVoMnoiLz48cGF0aCBmaWxsPSIjYmVhM2ZiIiBkPSJNMTcgOGg1VjZoOXYzaDV2NGgzdjdsLTUgNi05IDRoLThsLTQtN3YtOWg0eiIvPjxwYXRoIGZpbGw9IiNkYWM2ZmYiIGQ9Ik0xOCAxMWg0VjloOHYyaC02djNoLTR2NGgtM3YtNGgxeiIvPjxwYXRoIGZpbGw9IiM5NTc4Y2IiIGQ9Ik0zMiAxNGg0djNoLTR6bS01IDJoNHYzaC00em03IDZoNHY0aC00eiIvPjxwYXRoIGZpbGw9IiMxYjE3MjkiIGQ9Ik01IDI5aDV2MWg3di0yaDd2LTNoNnYtM2g1di0zaDV2LTRoNHYxaDN2NWgtNHY0aC02djRoLTd2M2gtN3YzaC05djJINXoiLz48cGF0aCBmaWxsPSIjZTBjOGZjIiBkPSJNNSAyM2g0di0zaDR2M2gtM3YzSDd2NGg4di0yaDd2LTJoNnYtM2g2di0zaDV2LTNoNHYtNGgtNHYtM2g2djJoM3Y2aC0zdjNoLTR2M2gtNXYzaC02djNoLTd2M2gtN3YySDV2LTJIMnYtN2gzeiIvPjxwYXRoIGZpbGw9IiNmZmRiOTEiIGQ9Ik03IDVoMnYzaDN2Mkg5djNIN3YtM0g0VjhoM3pNNDIgMzFoMnYyaDJ2MmgtMnYyaC0ydi0yaC0ydi0yaDJ6Ii8+PC9zdmc+Cg==" type="image/svg+xml">
@@ -97,13 +100,15 @@ dialog{width:min(420px,calc(100% - 32px));max-height:85dvh;padding:0;background:
 .sheet-trail{max-height:46vh;max-height:46dvh}
 .history-open .restart{width:100%;min-height:44px}
 @media (max-width:730px), (max-width:1000px) and (max-height:540px) and (orientation:landscape), (max-width:1024px) and (pointer:coarse) and (orientation:portrait){
+  html{background:#231f2e linear-gradient(to bottom,#1c1b39 0 45%,#231f2e 65%) fixed;overscroll-behavior-y:none}
   body{
     --safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);
     --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
-    position:relative;isolation:isolate;display:grid;grid-template-areas:"mast" "board" "keys";grid-template-rows:auto 1fr auto;min-height:100vh;min-height:100dvh;background:#201d29;
+    position:relative;isolation:isolate;display:grid;grid-template-areas:"mast" "board" "keys";grid-template-rows:auto 1fr auto;min-height:100vh;min-height:100dvh;background:transparent;
   }
   .mast{grid-area:mast;z-index:1;background:transparent;padding-top:var(--safe-t);border:0}
-  body>.scene{grid-column:1/-1;grid-row:1/3}
+  body>.scene{grid-column:1/-1;grid-row:1/3;background-color:#1c1b39}
+  body>.scene::before{content:"";position:absolute;inset:0 0 auto;height:calc(var(--safe-t) + 24px);background:linear-gradient(#1c1b39,transparent);pointer-events:none}
   .board{background:transparent}
   #helpBtn span{display:none}
   .mast-inner{width:100%;max-width:660px;min-height:52px;padding:3px max(14px,var(--safe-r)) 3px max(14px,var(--safe-l))}
@@ -6887,7 +6892,7 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
   function motion(t,dir){
     // Smooth lifting acceleration, a brief readable turn, then a gentle exit.
     const f=1-Math.pow(1-clamp(t,0,1),2.4);
-    return {x:dir*43*f*f,y:-53*f,z:17*f,rx:radians(13*f),ry:radians(dir*65*f),rz:radians(dir*11*f),alpha:1-smooth((t-.70)/.30)};
+    return {x:dir*86*f*f,y:-106*f,z:34*f,rx:radians(13*f),ry:radians(dir*65*f),rz:radians(dir*11*f),alpha:1-smooth((t-.5)*2)};
   }
   function paint(ctx,geometry,letter,style,origin,pose){
     const {w,h,pivot,rings,bands}=geometry,rotate=rotation(pose.rx,pose.ry,pose.rz),cam=520;
@@ -6925,25 +6930,54 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
   }
   function makeCanvas(w,h){
     const canvas=document.createElement('canvas'),dpr=clamp(devicePixelRatio||1,1,2);
-    const padX=clamp(w*.9,52,88),padTop=74,padBottom=20,W=w+2*padX,H=h+padTop+padBottom;
+    const padX=106,padTop=134,padBottom=20,W=w+2*padX,H=h+padTop+padBottom;
     canvas.className='card-solid-flight';canvas.setAttribute('aria-hidden','true');canvas.style.width=`${W}px`;canvas.style.height=`${H}px`;canvas.style.left=`${-padX}px`;canvas.style.top=`${-padTop}px`;
     canvas.width=Math.ceil(W*dpr);canvas.height=Math.ceil(H*dpr);const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)return null;
     ctx.scale(dpr,dpr);return {canvas,ctx,W,H,origin:[padX+w/2,padTop+h*.65],geometry:ringGeometry(w,h)};
   }
-  function lift(slot,face,left){
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches){face.remove();return;}
-    const style=getComputedStyle(face),w=face.offsetWidth||slot.clientWidth,h=face.offsetHeight||slot.clientHeight-4;
-    if(w<5||h<5){face.remove();return;}
-    const letter=face.textContent,typography={font:`${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,color:style.color||'#38303c'};
-    const surface=makeCanvas(w,h);if(!surface){face.remove();return;}
-    slot.querySelectorAll('.card-solid-flight').forEach(el=>el.remove());face.remove();slot.classList.add('lifting');slot.append(surface.canvas);
-    const dir=left?-1:1,duration=330;const start=performance.now();
-    paint(surface.ctx,surface.geometry,letter,typography,surface.origin,motion(0,dir));
-    function stop(){surface.canvas.remove();if(!slot.querySelector('.card-solid-flight'))slot.classList.remove('lifting');}
-    function tick(now){if(!surface.canvas.isConnected){stop();return;}const t=clamp((now-start)/duration,0,1);surface.ctx.clearRect(0,0,surface.W,surface.H);const pose=motion(t,dir);surface.canvas.style.opacity=String(pose.alpha);paint(surface.ctx,surface.geometry,letter,typography,surface.origin,pose);if(t<1)requestAnimationFrame(tick);else stop();}
-    requestAnimationFrame(tick);
+  const flights = new WeakMap();
+  function stop(slot) {
+    const flight = flights.get(slot);
+    if (!flight) return;
+    cancelAnimationFrame(flight.frame);
+    flight.canvas.remove();
+    if (flight.returnFace) flight.returnFace.style.visibility = '';
+    slot.classList.remove('lifting');
+    flights.delete(slot);
   }
-  globalThis.LettershiftCardSolid={lift,paint,ringGeometry,motion,makeCanvas};
+  function lift(slot, face, left, returning = false) {
+    const startProgress = flights.get(slot)?.progress ?? (returning ? 1 : 0);
+    stop(slot);
+    const style = getComputedStyle(face);
+    const typography = {font:style.fontWeight+' '+style.fontSize+' '+style.fontFamily, color:style.color};
+    const letter = face.textContent;
+    const surface = makeCanvas(face.offsetWidth, face.offsetHeight);
+    if (returning) {
+      if (!surface) return;
+      face.style.visibility = 'hidden';
+    } else {
+      face.remove();
+      if (!surface) return;
+    }
+    slot.classList.add('lifting');
+    slot.append(surface.canvas);
+    const flight = {canvas:surface.canvas, returnFace:returning ? face : null, progress:startProgress, frame:0};
+    flights.set(slot, flight);
+    const start = performance.now();
+    function tick(now) {
+      if (!surface.canvas.isConnected) { stop(slot); return; }
+      const elapsed = (now - start) / 480;
+      flight.progress = clamp(startProgress + (returning ? -elapsed : elapsed), 0, 1);
+      const pose = motion(flight.progress, left ? -1 : 1);
+      surface.ctx.clearRect(0, 0, surface.W, surface.H);
+      surface.canvas.style.opacity = pose.alpha;
+      paint(surface.ctx, surface.geometry, letter, typography, surface.origin, pose);
+      if (flight.progress === (returning ? 0 : 1)) stop(slot);
+      else flight.frame = requestAnimationFrame(tick);
+    }
+    tick(start);
+  }
+  globalThis.LettershiftCardSolid={lift,stop,paint,ringGeometry,motion,makeCanvas};
 })();
 </script>
 <script>
@@ -7240,8 +7274,8 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     rack.replaceChildren(slots);
     rack.classList.toggle('five', size === 5);
   }
-  function liftFace(slot, face, left) {
-    globalThis.LettershiftCardSolid.lift(slot, face, left);
+  function liftFace(slot, face, left, returning = false) {
+    globalThis.LettershiftCardSolid.lift(slot, face, left, returning);
   }
   function showWordMeaning(caption, word) {
     const [part, gloss] = wordEntries[word];
@@ -7250,7 +7284,7 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     label.textContent = part;
     caption.replaceChildren(label, document.createTextNode(gloss));
   }
-  function paintRack({ thrown = null, landed = null } = {}) {
+  function paintRack({ thrown = null, landed = null, returned = null } = {}) {
     const word = current();
     const focused = rack.contains(document.activeElement);
     setRackSize(word.length);
@@ -7267,10 +7301,7 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
       const label = '第 ' + (index + 1) + ' 格，' + (empty ? '空槽，点击放回 ' : '') + letter.toLowerCase() + (matched ? '，与目标字母吻合' : '');
       if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
       if (button.disabled !== won()) button.disabled = won();
-      if (!empty && slot.classList.contains('lifting')) {
-        slot.querySelectorAll('.flying-face,.card-solid-flight').forEach(el=>el.remove());
-        slot.classList.remove('lifting');
-      }
+      if (!empty && returned !== index) globalThis.LettershiftCardSolid.stop(slot);
       button.querySelector('.attempt')?.remove();
       let face = button.firstElementChild;
       if (empty) {
@@ -7284,6 +7315,7 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
         }
         if (face.textContent !== letter.toLowerCase()) face.textContent = letter.toLowerCase();
         face.classList.toggle('land', landed === index);
+        if (returned === index && !reducedMotion.matches) liftFace(slot, face, index < word.length / 2, true);
       }
     });
     if (focused && selected !== null && !won()) {
@@ -7357,9 +7389,10 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     persist();
   }
   function cancelPick() {
+    const returned = selected;
     selected = null;
     clue = null;
-    paintRack();
+    paintRack({returned});
     byId('undoBtn').disabled = byId('restartBtn').disabled = !steps();
     message(tutorial ? coachPrompt() : '字母已放回。点击一张卡，试试另一种换法。');
   }
