@@ -37,12 +37,14 @@ button:focus-visible{outline:3px solid #f7d694;outline-offset:4px}button:disable
 .face{position:absolute;inset:0 0 4px;display:grid;place-items:center;isolation:isolate;border-radius:7px;border:1px solid #fff4dc;border-bottom:2px solid #cfbfa0;background:linear-gradient(155deg,#fff3d6,#edddbd);color:#38303c;box-shadow:0 4px 0 #b29a81,inset 0 0 0 2px #fff4da90,0 5px 4px #100b1980;font:600 calc(var(--card-w) * .75)/1 var(--mono);text-shadow:0 1px 0 #fff7df90;transition:transform .12s,filter .12s;pointer-events:none}
 @media(hover:hover){.tile:hover:not(.empty):not(:disabled) .face{transform:translateY(-3px);filter:brightness(1.055)}}
 .tile:active:not(.empty) .face{transform:translateY(2px)}.tile.empty{outline:2px dashed #b397df;outline-offset:-5px;background:radial-gradient(ellipse,#342943,#201a2b);box-shadow:inset 0 2px 7px #110d19}
-.flying-face{position:absolute;inset:0;z-index:5;pointer-events:none;perspective:500px;animation:toss-fade .44s linear both}
-.flying-card{position:absolute;inset:0 0 4px;transform-style:preserve-3d;transform-origin:50% 65%;animation:toss .44s cubic-bezier(.24,.69,.4,1) both}
+.flying-face{position:absolute;inset:0;z-index:5;pointer-events:none;perspective:500px;animation:toss-fade .32s linear both}
+.flying-card{position:absolute;inset:0 0 4px;transform-style:preserve-3d;transform-origin:50% 65%;animation:toss .32s cubic-bezier(.24,.69,.4,1) both}
 .flying-card .face{inset:0;box-shadow:inset 0 0 0 2px #fff4da90;transform:translateZ(.15px)}
-.card-ply{position:absolute;inset:0;border-radius:7px;background:#cfba93;transform:translateZ(var(--z))}
-.card-ply:last-of-type{background:#b19a78}
-.slot:has(.flying-face){z-index:2}
+.flying-card::before,.flying-card::after{content:"";position:absolute;background:#cfba93}
+.flying-card::before{inset:4px auto 4px 0;width:6px;transform-origin:left center;transform:rotateY(90deg);border-radius:2px}
+.flying-face.toss-left .flying-card::before{left:auto;right:0;transform-origin:right center;transform:rotateY(-90deg)}
+.flying-card::after{left:4px;right:4px;bottom:0;height:6px;transform-origin:center bottom;transform:rotateX(90deg);background:#b19a78;border-radius:2px}
+.slot.lifting{z-index:2}
 @keyframes toss-fade{0%,63%{opacity:1}100%{opacity:0}}.face.land{animation:land .25s cubic-bezier(.2,.7,.3,1)}
 @keyframes toss{
   0%{transform:translate3d(0,0,0) rotateY(0) rotateX(0) rotateZ(0)}
@@ -7048,58 +7050,83 @@ globalThis.LETTER_WORDS = {
       const letter = key.dataset.key;
       key.classList.toggle('unavailable', selected !== null && current()[selected] === letter);
       key.classList.toggle('key-hint', Boolean(clue?.shown && selected === clue.index && letter === clue.word[clue.index]));
-      key.disabled = won();
+      if (key.disabled !== won()) key.disabled = won();
     }
+  }
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  function setRackSize(size) {
+    if (rack.children.length === size) return;
+    const slots = document.createDocumentFragment();
+    for (let i = 0; i < size; i++) {
+      const slot = document.createElement('div');
+      slot.className = 'slot';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'tile';
+      button.dataset.slot = i;
+      slot.append(button);
+      slots.append(slot);
+    }
+    rack.replaceChildren(slots);
+    rack.classList.toggle('five', size === 5);
+  }
+  function liftFace(slot, face, left) {
+    const ghost = document.createElement('span');
+    ghost.className = left ? 'flying-face toss-left' : 'flying-face';
+    ghost.setAttribute('aria-hidden','true');
+    ghost.style.setProperty('--direction', left ? -1 : 1);
+    const card = document.createElement('span');
+    card.className = 'flying-card';
+    face.classList.remove('land');
+    card.append(face);
+    ghost.append(card);
+    slot.classList.add('lifting');
+    ghost.addEventListener('animationend', event => {
+      if (event.target !== ghost) return;
+      ghost.remove();
+      slot.classList.remove('lifting');
+    });
+    slot.append(ghost);
   }
   function paintRack({ thrown = null, landed = null } = {}) {
     const word = current();
-    const focused = rack.contains(document.activeElement) ? Number(document.activeElement.dataset.slot) : null;
-    rack.classList.toggle('five', word.length === 5);
-    rack.innerHTML = '';
+    const focused = rack.contains(document.activeElement);
+    setRackSize(word.length);
     [...word].forEach((letter, index) => {
-      const slot = document.createElement('div');
-      const matched = index !== selected && letter === level.goal[index];
-      slot.className = matched ? 'slot is-matched' : 'slot';
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.dataset.slot = index;
-      button.className = 'tile' + (index === selected ? ' empty' : '');
-      button.setAttribute('aria-pressed', String(index === selected));
-      button.setAttribute('aria-label', '第 ' + (index + 1) + ' 格，' + (index === selected ? '空槽，点击放回 ' : '') + letter.toLowerCase() + (matched ? '，与目标字母吻合' : ''));
-      button.disabled = won();
-      if (selected !== index) {
-        const face = document.createElement('span');
-        face.className = 'face' + (landed === index ? ' land' : '');
-        face.textContent = letter.toLowerCase();
-        button.append(face);
+      const slot = rack.children[index];
+      const button = slot.firstElementChild;
+      const empty = index === selected;
+      const matched = !empty && letter === level.goal[index];
+      slot.classList.toggle('is-matched', matched);
+      button.classList.toggle('empty', empty);
+      button.classList.toggle('hinted', clue?.index === index);
+      const pressed = String(empty);
+      if (button.getAttribute('aria-pressed') !== pressed) button.setAttribute('aria-pressed', pressed);
+      const label = '第 ' + (index + 1) + ' 格，' + (empty ? '空槽，点击放回 ' : '') + letter.toLowerCase() + (matched ? '，与目标字母吻合' : '');
+      if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
+      if (button.disabled !== won()) button.disabled = won();
+      if (!empty && slot.classList.contains('lifting')) {
+        slot.querySelector('.flying-face')?.remove();
+        slot.classList.remove('lifting');
       }
-      if (clue && clue.index === index) button.classList.add('hinted');
-      slot.append(button);
-      if (thrown === index && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const ghost = document.createElement('span');
-        ghost.className = 'flying-face';
-        ghost.setAttribute('aria-hidden','true');
-        ghost.style.setProperty('--direction', index < word.length / 2 ? -1 : 1);
-        const card = document.createElement('span');
-        card.className = 'flying-card';
-        for (let depth = 1; depth <= 6; depth++) {
-          const ply = document.createElement('i');
-          ply.className = 'card-ply';
-          ply.style.setProperty('--z', -depth + 'px');
-          card.append(ply);
+      button.querySelector('.attempt')?.remove();
+      let face = button.firstElementChild;
+      if (empty) {
+        if (face && thrown === index && !reducedMotion.matches) liftFace(slot, face, index < word.length / 2);
+        else face?.remove();
+      } else {
+        if (!face) {
+          face = document.createElement('span');
+          face.className = 'face';
+          button.append(face);
         }
-        const face = document.createElement('span');
-        face.className = 'face';
-        face.textContent = letter.toLowerCase();
-        card.append(face);
-        ghost.append(card);
-        ghost.addEventListener('animationend', () => ghost.remove(), {once:true});
-        slot.append(ghost);
+        if (face.textContent !== letter.toLowerCase()) face.textContent = letter.toLowerCase();
+        face.classList.toggle('land', landed === index);
       }
-      rack.append(slot);
     });
-    if (focused !== null && Number.isInteger(focused) && !won()) {
-      rack.querySelector('[data-slot="' + (selected ?? focused) + '"]')?.focus({preventScroll:true});
+    if (focused && selected !== null && !won()) {
+      const button = rack.children[selected].firstElementChild;
+      if (document.activeElement !== button) button.focus({preventScroll:true});
     }
     const pos = {COLD:'adj.',WARM:'adj.',MIND:'n.',HEAD:'n.',HEART:'n.',BOARD:'n.'};
     byId('currentMeaning').innerHTML = selected === null
