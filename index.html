@@ -9064,7 +9064,7 @@ globalThis.LETTER_WORDS = {
   }
   function closeModal() { dialog.close(); }
   function helpDialog() {
-    modal(decorateModal('help') + '<h2 id="dialogTitle">怎么玩？</h2><p>点一张字母卡，再按一个新字母。每次都要拼出正确的英文单词。</p><div class="sample">cold → <strong>g</strong>old → go<strong>o</strong>d</div><p>拼出上方的目标单词，就过关。</p><button class="hint-btn" data-action="close">开始换词</button>');
+    modal(decorateModal('help') + '<h2 id="dialogTitle">怎么玩？</h2><p>点一张字母卡，再按一个新字母。每次都要拼出正确的英文单词。</p><div class="sample">cold → <strong>g</strong>old → go<strong>o</strong>d</div><p>拼成目标单词，就可过关。</p><button class="hint-btn" data-action="close">开始玩</button>');
   }
   function historyDialog() {
     modal('<h2 id="dialogTitle">变词轨迹</h2><p class="history-summary">' + level.start.toLowerCase() + ' → ' + level.goal.toLowerCase() + ' · 已走 ' + steps() + ' 步</p><ol class="timeline sheet-trail" aria-label="换词记录">' + trail.innerHTML + '</ol><button type="button" class="restart" data-action="ask-restart"' + (!steps() && selected === null ? ' disabled' : '') + '>' + icon('restart') + '重新开始本关</button>');
