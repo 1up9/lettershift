@@ -232,9 +232,9 @@ dialog{width:min(420px,calc(100% - 32px));max-height:85dvh;padding:0;background:
 }
 @media(prefers-reduced-motion:reduce){.card-solid-flight{display:none!important}}
 .coach-target{position:relative;z-index:5}
-.coach-hand{position:absolute;left:50%;bottom:calc(100% - 7px);transform:translateX(-50%);pointer-events:none;user-select:none;font:normal clamp(36px,6vw,50px)/1 "Apple Color Emoji","Segoe UI Emoji",sans-serif;filter:drop-shadow(0 2px 3px #17101e80)}
-@media(prefers-reduced-motion:no-preference){.coach-hand{animation:coach-point 1.4s ease-in-out infinite alternate}}
-@keyframes coach-point{from{transform:translate(-50%,-4px)}to{transform:translate(-50%,0)}}
+.coach-hand{position:absolute;left:50%;top:100%;transform:translateX(-50%);pointer-events:none;user-select:none;font:normal clamp(54px,9vw,75px)/1 "Apple Color Emoji","Segoe UI Emoji",sans-serif;filter:drop-shadow(0 2px 3px #17101e80)}
+@media(prefers-reduced-motion:no-preference){.coach-hand{animation:coach-point .9s ease-in-out infinite alternate}}
+@keyframes coach-point{from{transform:translate(-50%,10px)}to{transform:translate(-50%,0)}}
 </style>
 </head>
 <body>
@@ -7208,11 +7208,11 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const coachHand = document.createElement('i');
   coachHand.className = 'coach-hand';
-  coachHand.textContent = '👇';
+  coachHand.textContent = '👆';
   coachHand.setAttribute('aria-hidden', 'true');
   let tutorial = null;
   function coachPrompt() {
-    return selected === null ? '点手指下的「' + current()[tutorial.index] + '」字母卡'
+    return selected === null ? '点手指指向的「' + current()[tutorial.index] + '」字母卡'
       : '点键盘上的「' + tutorial.letter + '」，拼出 ' + tutorial.word;
   }
   function placeCoachHand() {
