@@ -231,6 +231,10 @@ dialog{width:min(420px,calc(100% - 32px));max-height:85dvh;padding:0;background:
   margin:0;padding:0;border:0;background:transparent;box-shadow:none;transform:none;animation:none;
 }
 @media(prefers-reduced-motion:reduce){.card-solid-flight{display:none!important}}
+.coach-target{position:relative;z-index:5}
+.coach-hand{position:absolute;left:50%;bottom:calc(100% - 7px);transform:translateX(-50%);pointer-events:none;user-select:none;font:normal clamp(36px,6vw,50px)/1 "Apple Color Emoji","Segoe UI Emoji",sans-serif;filter:drop-shadow(0 2px 3px #17101e80)}
+@media(prefers-reduced-motion:no-preference){.coach-hand{animation:coach-point .95s ease-in-out infinite alternate}}
+@keyframes coach-point{from{transform:translate(-50%,-5px)}to{transform:translate(-50%,1px)}}
 </style>
 </head>
 <body>
@@ -7096,6 +7100,8 @@ globalThis.LETTER_WORDS = {
     }
   }
 
+  saves.tutorialDone = previous?.tutorialDone === true || Object.keys(saves.best).length > 0 ||
+    Object.values(saves.paths).some(words => words.length > 1);
   const previousOrder = Array.isArray(previous?.order) ? previous.order : [];
   const activeKey = Number.isInteger(previous?.active) ? previousOrder[previous.active] : null;
   // Older saves stored paths but no visit timestamps; recover recently numbered
@@ -7198,6 +7204,24 @@ globalThis.LETTER_WORDS = {
     }
   }
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const coachHand = document.createElement('i');
+  coachHand.className = 'coach-hand';
+  coachHand.textContent = '👇';
+  coachHand.setAttribute('aria-hidden', 'true');
+  let tutorial = null;
+  function coachPrompt() {
+    return selected === null ? '点手指下的「' + current()[tutorial.index] + '」字母卡'
+      : '点键盘上的「' + tutorial.letter + '」，拼出 ' + tutorial.word;
+  }
+  function placeCoachHand() {
+    coachHand.parentElement?.classList.remove('coach-target');
+    coachHand.remove();
+    if (!tutorial) return;
+    const target = selected === null ? rack.children[tutorial.index]
+      : keyboard.querySelector('[data-key="' + tutorial.letter + '"]');
+    target.classList.add('coach-target');
+    target.append(coachHand);
+  }
   function setRackSize(size) {
     if (rack.children.length === size) return;
     const slots = document.createDocumentFragment();
@@ -7262,6 +7286,7 @@ globalThis.LETTER_WORDS = {
       ? (pos[word] ? '<span class="pos">' + pos[word] + '</span>' : '') + meaning(word)
       : '第 ' + (selected + 1) + ' 格 · 选一个新字母';
     updateKeys();
+    placeCoachHand();
   }
   function drawTrail() {
     trail.innerHTML = '';
@@ -7301,6 +7326,12 @@ globalThis.LETTER_WORDS = {
     saves.active = index;
     level = levels[index];
     path = saves.paths[pairKey(level)] || [level.start];
+    tutorial = null;
+    if (index === 0 && !saves.tutorialDone && steps() === 0) {
+      const word = level.route[1];
+      const slot = [...current()].findIndex((letter, i) => letter !== word[i]);
+      tutorial = {word, index:slot, letter:word[slot]};
+    }
     recordExposure(pairKey(level), path);
     selected = null;
     clue = null;
@@ -7314,7 +7345,7 @@ globalThis.LETTER_WORDS = {
     byId('targetMeaning').textContent = meaning(level.goal);
     rack.classList.remove('good','bad');
     renderState();
-    message(won() ? '已抵达目标！可以继续挑战其他关卡。' : steps() ? '已恢复到 ' + current() + '，选一张字母卡继续。' : '点一张字母卡，开始换词', won() ? 'success' : '');
+    message(tutorial ? coachPrompt() : won() ? '已抵达目标！可以继续挑战其他关卡。' : steps() ? '已恢复到 ' + current() + '，选一张字母卡继续。' : '点一张字母卡，开始换词', won() ? 'success' : '');
     persist();
   }
   function cancelPick() {
@@ -7322,17 +7353,18 @@ globalThis.LETTER_WORDS = {
     clue = null;
     paintRack();
     byId('undoBtn').disabled = byId('restartBtn').disabled = !steps();
-    message('字母已放回。点击一张卡，试试另一种换法。');
+    message(tutorial ? coachPrompt() : '字母已放回。点击一张卡，试试另一种换法。');
   }
   function choose(index) {
     if (won()) return;
+    if (tutorial && index !== tutorial.index) { message(coachPrompt()); return; }
     if (index === selected) { cancelPick(); return; }
     selected = index;
     clue = null;
     play('pick');
     paintRack({thrown:index});
     byId('undoBtn').disabled = byId('restartBtn').disabled = false;
-    message('选一个新字母补进空槽 · 再点空槽可放回');
+    message(tutorial ? coachPrompt() : '选一个新字母补进空槽 · 再点空槽可放回');
   }
   function markWrong(letter, text) {
     animateRack('bad');
@@ -7348,6 +7380,7 @@ globalThis.LETTER_WORDS = {
   }
   function submit(letter) {
     if (won() || dialog.open) return;
+    if (tutorial && (selected === null || letter !== tutorial.letter)) { message(coachPrompt()); return; }
     const key = keyboard.querySelector('[data-key="' + letter + '"]');
     if (key) {
       key.classList.add('pressed');
@@ -7364,6 +7397,11 @@ globalThis.LETTER_WORDS = {
     const changed = selected;
     selected = null;
     clue = null;
+    const finishedTutorial = Boolean(tutorial);
+    if (finishedTutorial) {
+      saves.tutorialDone = true;
+      tutorial = null;
+    }
     path.push(candidate);
     recordExposure(pairKey(level), [candidate]);
     if (won()) saves.best[pairKey(level)] = Math.min(steps(), saves.best[pairKey(level)] ?? Infinity);
@@ -7372,7 +7410,7 @@ globalThis.LETTER_WORDS = {
     animateRack('good');
     buzz(won() ? [35,35,70] : 24);
     play(won() ? 'win' : 'tap');
-    message(won() ? '抵达目标！' + candidate + ' · ' + meaning(candidate) : candidate + ' · ' + meaning(candidate) + '。再选一张卡继续。', 'success');
+    message(won() ? '抵达目标！' + candidate + ' · ' + meaning(candidate) : candidate + ' · ' + meaning(candidate) + (finishedTutorial ? '。学会了！接下来自己换词吧。' : '。再选一张卡继续。'), 'success');
     if (won()) {
       celebrate();
       winTimer = setTimeout(() => { if (won() && !dialog.open) winDialog(); }, 650);
@@ -9033,6 +9071,7 @@ globalThis.LETTER_WORDS = {
     "zoos": "动物园（复数）"
   };
   function getHint() {
+    if (tutorial) { message(coachPrompt()); return; }
     if (won()) { advance(); return; }
     const recommended = next(current(), level.goal, level.route, path, recentRouteWords());
     if (!recommended) {
