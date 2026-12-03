@@ -7179,27 +7179,59 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     saves.paths[pairKey(level)] = path;
     try { localStorage.setItem(storageKey, JSON.stringify(saves)); } catch { /* Continue playing. */ }
   }
+  // A bamboo strike has a short contact click and two hollow resonances.
+  const strikes = {
+    pick:   {hz:970, decay:.019, level:.22},
+    put:    {hz:710, decay:.023, level:.21},
+    tap:    {hz:1180, decay:.030, level:.25},
+    hint:   {hz:1360, decay:.023, level:.18},
+    fail:   {hz:450, decay:.014, level:.16},
+    ui:     {hz:820, decay:.013, level:.13},
+    win:    {hz:840, decay:.020, level:.32}
+  };
+  const sounds = new Map();
+  function makeStrike(ctx, kind) {
+    const {hz, decay, level} = strikes[kind];
+    const snap = kind === 'win';
+    const rate = ctx.sampleRate;
+    const buffer = ctx.createBuffer(1, Math.ceil(rate * decay * 8), rate);
+    const samples = buffer.getChannelData(0);
+    let fast = 0, slow = 0;
+    const filter = cutoff => 1 - Math.exp(-2 * Math.PI * cutoff / rate);
+    const high = filter(snap ? 6000 : 3800), low = filter(850);
+    for (let i = 0; i < samples.length; i++) {
+      const t = i / rate, phase = 2 * Math.PI * hz * t;
+      const noise = Math.random() * 2 - 1;
+      fast += high * (noise - fast);
+      slow += low * (noise - slow);
+      const body = Math.sin(phase) * Math.exp(-t / decay);
+      const rim = Math.sin(phase * 2.73) * Math.exp(-t / (decay * .48));
+      const contact = (fast - slow) * Math.exp(-t / (snap ? .009 : .0035));
+      // A tiny skin scuff precedes the main palm impact, perceived as one snap.
+      const impact = Math.max(0, t - .007);
+      const crack = snap && t >= .007
+        ? (fast - slow) * 2.7 * Math.exp(-impact / .008)
+          + .65 * Math.sin(2 * Math.PI * 1190 * impact) * Math.exp(-impact / .019)
+        : 0;
+      const attack = Math.min(1, t / .0008);
+      samples[i] = level * attack * (.65 * body + .34 * rim + .75 * contact + crack);
+    }
+    return buffer;
+  }
   function play(kind) {
     if (!saves.sound) return;
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
       audio ||= new Ctx();
-      if (audio.state === 'suspended') audio.resume().catch(() => {});
-      const notes = { pick: [350], tap: [460, 630], fail: [165], win: [523, 659, 784, 1046], hint: [530, 660] }[kind];
-      notes.forEach((freq, i) => {
-        const start = audio.currentTime + i * .085;
-        const osc = audio.createOscillator(), gain = audio.createGain();
-        osc.type = kind === 'win' ? 'sine' : 'triangle';
-        osc.frequency.setValueAtTime(freq, start);
-        osc.frequency.exponentialRampToValueAtTime(freq * (kind === 'pick' ? .72 : 1.04), start + .08);
-        gain.gain.setValueAtTime(.0001, start);
-        gain.gain.exponentialRampToValueAtTime(.048, start + .008);
-        gain.gain.exponentialRampToValueAtTime(.0001, start + .13);
-        osc.connect(gain).connect(audio.destination);
-        osc.start(start);
-        osc.stop(start + .14);
-      });
+      if (audio.state !== 'running') audio.resume().catch(() => {});
+      if (!sounds.has(kind)) sounds.set(kind, makeStrike(audio, kind));
+      const hit = audio.createBufferSource();
+      hit.buffer = sounds.get(kind);
+      hit.playbackRate.value = .985 + Math.random() * .03;
+      hit.connect(audio.destination);
+      hit.onended = () => hit.disconnect();
+      hit.start();
     } catch { /* The visual and touch feedback work independently. */ }
   }
   function buzz(duration) {
@@ -7418,6 +7450,7 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
   }
   function cancelPick() {
     const returned = selected;
+    if (returned !== null) play('put');
     selected = null;
     clue = null;
     paintRack({returned});
@@ -9140,8 +9173,8 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     "zoos": "动物园（复数）"
   };
   function getHint() {
-    if (tutorial) { message(coachPrompt()); return; }
-    if (won()) { advance(); return; }
+    if (tutorial) { play('hint'); message(coachPrompt()); return; }
+    if (won()) { play('ui'); advance(); return; }
     const recommended = next(current(), level.goal, level.route, path, recentRouteWords());
     if (!recommended) {
       if (selected !== null) cancelPick();
@@ -9166,6 +9199,7 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     if (!steps()) return;
     clearTimeout(winTimer);
     path.pop();
+    play('put');
     clue = null;
     persist();
     renderState();
@@ -9290,7 +9324,10 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     else if (e.key === 'Escape' && selected !== null) { e.preventDefault(); cancelPick(); }
     else if (e.key === 'Backspace') { e.preventDefault(); undo(); }
   });
-  byId('soundBtn').addEventListener('click', () => { saves.sound = !saves.sound; soundLabel(); persist(); play('tap'); });
+  document.addEventListener('click', e => {
+    if (e.target.closest('#helpBtn,#levelsBtn,#boardLevels,#trailBtn,#dialog button')) play('ui');
+  }, true);
+  byId('soundBtn').addEventListener('click', () => { saves.sound = !saves.sound; soundLabel(); persist(); play('ui'); });
   byId('helpBtn').addEventListener('click', helpDialog);
   byId('levelsBtn').addEventListener('click', () => levelsDialog());
   byId('boardLevels').addEventListener('click', () => levelsDialog());
