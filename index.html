@@ -6896,11 +6896,11 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
   function motion(t,dir){
     // Smooth lifting acceleration, a brief readable turn, then a gentle exit.
     const f=1-Math.pow(1-clamp(t,0,1),2.4);
-    return {x:dir*86*f*f,y:-106*f,z:34*f,rx:radians(13*f),ry:radians(dir*65*f),rz:radians(dir*11*f),alpha:1-smooth((t-.5)*2)};
+    return {x:dir*86*f*f,y:-106*f,z:34*f,rx:radians(13*f),ry:radians(dir*65*f),rz:radians(dir*11*f),scale:lerp(1,1.2,t),alpha:1-smooth((t-.18)/.82)};
   }
   function paint(ctx,geometry,letter,style,origin,pose){
     const {w,h,pivot,rings,bands}=geometry,rotate=rotation(pose.rx,pose.ry,pose.rz),cam=520;
-    const project=p=>{const q=rotate(p),z=q[2]+pose.z,scale=cam/(cam-z);return [origin[0]+pose.x+q[0]*scale,origin[1]+pose.y+q[1]*scale,z];};
+    const project=p=>{const q=rotate(p),z=q[2]+pose.z,scale=(pose.scale ?? 1)*cam/(cam-z);return [origin[0]+pose.x+q[0]*scale,origin[1]+pose.y+q[1]*scale,z];};
     const ps=rings.map(r=>r.map(project)),outline=hull(ps.flat());
     ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
     // The solid silhouette under the mesh prevents subpixel cracks at seams.
@@ -6970,7 +6970,7 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     const start = performance.now();
     function tick(now) {
       if (!surface.canvas.isConnected) { stop(slot); return; }
-      const elapsed = (now - start) / 480;
+      const elapsed = (now - start) / 408;
       flight.progress = clamp(startProgress + (returning ? -elapsed : elapsed), 0, 1);
       const pose = motion(flight.progress, left ? -1 : 1);
       surface.ctx.clearRect(0, 0, surface.W, surface.H);
