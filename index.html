@@ -7965,25 +7965,38 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     return route;
   }
 
-  function familiarHint(start, goal, visited, recent) {
-    const queue = [[{ word: start, first: null }]];
+  // An unfamiliar intermediate word costs three extra moves. The goal itself is free of this penalty.
+  function hintStepCost(word, goal) {
+    return word === goal || familiar.has(word) ? 1 : 4;
+  }
+
+  // Search backwards so that all equally good first moves are known when we reach start.
+  function forwardHint(start, goal, blocked, preferred, recent) {
+    const costs = new Map([[goal, 0]]);
+    const queue = [[goal]];
     for (let cost = 0; cost < queue.length; cost++) {
-      for (const entry of queue[cost] || []) {
-        if (visited.has(entry.word)) continue;
-        if (entry.word === goal) return entry.first;
-        visited.add(entry.word);
-        for (const neighbor of adjacent(entry.word)) {
-          if (visited.has(neighbor) || (neighbor !== goal && !familiar.has(neighbor))) continue;
-          const nextCost = cost + 1 + (recent?.has(neighbor) ? 1 : 0);
-          (queue[nextCost] ??= []).push({ word: neighbor, first: entry.first ?? neighbor });
+      for (const word of queue[cost] || []) {
+        if (costs.get(word) !== cost) continue;
+        if (word === start) {
+          const choices = adjacent(start).filter(option =>
+            costs.get(option) + hintStepCost(option, goal) === cost);
+          // Break ties in favour of a familiar first clue, the authored move, then variety.
+          const rank = option => (hintStepCost(option, goal) - 1) * 4 +
+            (option === preferred ? 0 : 2) + (recent?.has(option) ? 1 : 0);
+          return choices.reduce((best, option) => rank(option) < rank(best) ? option : best);
+        }
+        const nextCost = cost + hintStepCost(word, goal);
+        for (const neighbor of adjacent(word)) {
+          if (blocked.has(neighbor) || nextCost >= (costs.get(neighbor) ?? Infinity)) continue;
+          costs.set(neighbor, nextCost);
+          (queue[nextCost] ??= []).push(neighbor);
         }
       }
     }
     return null;
   }
 
-  // Find the closest earlier move with a fresh way to the goal. As we undo,
-  // each newly available common word expands the same goal-connected region.
+  // Unblock the trail backwards to find the smallest rewind that restores a route.
   function rewindForHint(history, target) {
     const goal = normalize(target);
     if (history.length < 2 || !valid(goal)) return null;
@@ -7997,7 +8010,7 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
       const queue = [start];
       for (let i = 0; i < queue.length; i++) {
         for (const word of adjacent(queue[i])) {
-          if (reachable.has(word) || blocked.has(word) || !familiar.has(word)) continue;
+          if (reachable.has(word) || blocked.has(word)) continue;
           reachable.add(word);
           queue.push(word);
         }
@@ -8011,7 +8024,7 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
       if (i < last && word !== goal && canReach) return last - i;
       if (blocked.get(word) !== i) continue;
       blocked.delete(word);
-      if (word === goal || (familiar.has(word) && canReach)) expand(word);
+      if (word === goal || canReach) expand(word);
     }
     return null;
   }
@@ -8024,14 +8037,8 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     const visited = new Set(history.map(normalize));
     visited.delete(word);
     const index = route?.indexOf(word) ?? -1;
-    if (index >= 0 && route[route.length - 1] === goal) {
-      const suffix = route.slice(index + 1);
-      if (suffix.every((step, i) => (step === goal || familiar.has(step)) &&
-          !visited.has(step) && adjacent(i ? suffix[i - 1] : word).includes(step))) {
-        return suffix[0];
-      }
-    }
-    return familiarHint(word, goal, visited, recent);
+    const preferred = index >= 0 && route.at(-1) === goal ? route[index + 1] : null;
+    return visited.has(goal) ? null : forwardHint(word, goal, visited, preferred, recent);
   }
 
   globalThis.LadderEngine = { levelPool, openers, valid, meaning, distance, shortestRoute, next, rewindForHint };
@@ -10429,8 +10436,8 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     if (!recommended) {
       if (selected !== null) cancelPick();
       const moves = rewindForHint(path, level.goal);
-      message(moves ? '撤回 ' + moves + ' 步到 ' + path[path.length - 1 - moves] + '，就能沿常用词继续。'
-        : '这条支路暂时没有常用词提示。可以自行换词，或重新开始本关。', 'hint');
+      message(moves ? '撤回 ' + moves + ' 步到 ' + path[path.length - 1 - moves] + '，就有新的路线通往终点。'
+        : '当前没有可继续通往终点的路线。可以自行换词，或重新开始本关。', 'hint');
       return;
     }
     const index = [...current()].findIndex((c, i) => recommended[i] !== c);
