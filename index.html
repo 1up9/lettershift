@@ -7409,6 +7409,50 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     "WORDS WORE WORK WORKS WORLD WORM WORN WORRY WORSE WORST WORTH WOULD WOUND WRAP WRIST WRITE WRONG WROTE " +
     "YARD YARDS YEAH YEAR YEARS YOGA YOUNG YOUR YOURS YOUTH ZERO ZONE ZONES ZOOS"
   ).split(" "));
+  // One two-move opener per new run; the regular deck follows it.
+  const openers = [
+    ["BALL BELL TELL", "会说话的球"],
+    ["COLD GOLD GOOD", "好一块冰凉的金子"],
+    ["BOOK COOK COOL", "照着书做道凉菜"],
+    ["CHIP SHIP SHOP", "薯片漂进小卖部"],
+    ["COAL COAT GOAT", "煤堆旁的小山羊"],
+    ["FARM WARM WORM", "农场里的小虫"],
+    ["HOLE HOPE ROPE", "用绳子爬出洞口"],
+    ["BEAN BEAT MEAT", "豆子配肉"],
+    ["BEAK BEAR PEAR", "鸟嘴叼着梨"],
+    ["BAND LAND LEND", "借把吉他给乐队"],
+    ["CAGE CAVE WAVE", "海浪冲开了笼子"],
+    ["DASH DISH WISH", "奔向许愿池"],
+    ["FEET MEET MELT", "脚下的冰融化了"],
+    ["HEAR HEAT NEAT", "听起来很利落"],
+    ["KIND KING WING", "善良的国王长了翅膀"],
+    ["LAKE LATE MATE", "湖边等朋友"],
+    ["LINE LIVE LOVE", "写一行爱你的话"],
+    ["RENT REST TEST", "租个房间准备考试"],
+    ["BAKE CAKE CARE", "用心烤个蛋糕"],
+    ["BOOM ROOM ROOT", "轰隆一声拔起树根"],
+    ["BORN BURN TURN", "出生后的第一次翻身"],
+    ["CAFE SAFE SAME", "还是那家咖啡馆"],
+    ["CAST COST LOST", "弄丢了演员表"],
+    ["CLAP CLIP FLIP", "拍手再翻个跟头"],
+    ["DEAD HEAD HEAL", "救活枯萎的小苗"],
+    ["FILE FINE PINE", "松树的档案"],
+    ["LEAF LEAN LOAN", "借一片叶子"],
+    ["PART PAST POST", "把零件寄出去"],
+    ["TIDE WIDE WIRE", "潮水漫过电线"],
+    ["RAIN PAIN PAIR", "雨中那一对"],
+    ["WORD WORM WARM", "一个暖心的词"],
+    ["HEAD HEAT BEAT", "跟着节拍点头"],
+    ["SING SINK WINK", "唱完歌眨眨眼"],
+    ["MIND KIND KING", "国王的心思"],
+    ["MAKE LAKE LIKE", "做点喜欢的事"],
+    ["CATS HATS HITS", "猫咪唱起热门歌"],
+    ["HAND BAND BEND", "把手弯一弯"],
+    ["PALE SALE SOLE", "浅色的鞋底"],
+    ["MEAL MEAT HEAT", "把饭菜热一热"],
+    ["FISH WISH WASH", "给小鱼洗个澡"],
+  ].map(makeLevel);
+
   const levelPool = [
     ["FRET FEET FELT FELL FALL TALL TALE TAKE CAKE COKE", "一罐可乐解千愁"],
     ["KEEL FEEL FEET MEET MEAT BEAT BOAT COAT COAL", "运煤船的龙骨"],
@@ -7810,12 +7854,14 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     ["PILES FILES FILMS FIRMS FARMS", "农场上的一堆堆干草"],
     ["CLAW CLAP CLIP CHIP CHIN COIN CORN CORE COKE CAKE RAKE", "猫爪和小耙子一个样"],
     ["VAIN MAIN MAIL MALL HALL HELL HEAL HEAR BEAR BEER", "对着啤酒杯照镜子"],
-  ].map(([words, title]) => {
+  ].map(makeLevel);
+
+  function makeLevel([words, title]) {
     const route = words.split(" ");
     const start = route[0];
     const goal = route[route.length - 1];
     return { start, goal, route, title };
-  });
+  }
 
   const normalize = value => typeof value === "string" ? value.toUpperCase() : "";
   const words = () => globalThis.LETTER_WORDS || {};
@@ -7988,7 +8034,7 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     return familiarHint(word, goal, visited, recent);
   }
 
-  globalThis.LadderEngine = { levelPool, valid, meaning, distance, shortestRoute, next, rewindForHint };
+  globalThis.LadderEngine = { levelPool, openers, valid, meaning, distance, shortestRoute, next, rewindForHint };
   if (typeof module !== "undefined" && module.exports) module.exports = globalThis.LadderEngine;
 })();
 
@@ -8136,14 +8182,14 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
 (() => {
   'use strict';
 
-  const { levelPool, valid, meaning, distance, shortestRoute, next, rewindForHint } = globalThis.LadderEngine;
+  const { levelPool, openers, valid, meaning, distance, shortestRoute, next, rewindForHint } = globalThis.LadderEngine;
   const byId = id => document.getElementById(id);
   const icon = id => '<svg class="icon" aria-hidden="true"><use href="#' + id + '"/></svg>';
   const storageKey = 'lettershift.progress.6';
   const pad = n => String(n).padStart(2, '0');
   const differences = (a, b) => Array.from(a).filter((c, i) => c !== b[i]).length;
   const pairKey = item => item.start + '-' + item.goal;
-  const byPair = new Map(levelPool.map(item => [pairKey(item), item]));
+  const byPair = new Map([...levelPool, ...openers].map(item => [pairKey(item), item]));
   const recentRoundCount = 5;
   const saves = { order: [], active: 0, sound: true, paths: {}, best: {}, recent: [] };
   let levels;
@@ -8219,26 +8265,32 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     }
   }
 
-  function drawOrder() {
-    const deck = Array.from(byPair.keys());
+  function drawOrder(includeOpener = true) {
+    const deck = levelPool.map(pairKey);
     for (let i = deck.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [deck[i], deck[j]] = [deck[j], deck[i]];
     }
     const preceding = saves.recent.slice(-recentRoundCount).map(round => round.words);
-    const recent = preceding.slice();
+    const opener = includeOpener ? openers[Math.floor(Math.random() * openers.length)] : null;
+    if (opener) preceding.push(opener.route);
+    const recent = preceding.slice(-recentRoundCount);
     for (let i = 0; i < deck.length; i++) {
       varyNext(deck, i, recent);
       recent.push(byPair.get(deck[i]).route);
       if (recent.length > recentRoundCount) recent.shift();
     }
     separateRecentRoutes(deck, preceding);
-    return deck;
+    return opener ? [pairKey(opener), ...deck] : deck;
   }
 
   function knownOrder(order) {
-    return Array.isArray(order) && order.length === byPair.size &&
-      new Set(order).size === order.length && order.every(key => byPair.has(key));
+    if (!Array.isArray(order)) return false;
+    const hasOpener = order.length === levelPool.length + 1;
+    if (hasOpener && !openers.some(item => pairKey(item) === order[0])) return false;
+    const regular = new Set(hasOpener ? order.slice(1) : order);
+    return regular.size === levelPool.length && order.length === levelPool.length + Number(hasOpener)
+      && levelPool.every(item => regular.has(pairKey(item)));
   }
 
   function useOrder(order) {
@@ -8308,15 +8360,16 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
   if (knownOrder(saved?.order)) {
     useOrder(saved.order);
   } else {
-    const deck = drawOrder();
+    const deck = drawOrder(previousOrder.length === 0);
     previousOrder.slice(0, deck.length).forEach((key, index) => {
       if (!byPair.has(key) || (!saves.paths[key] && key !== activeKey)) return;
       const from = deck.indexOf(key);
+      if (from < 0) return;
       [deck[index], deck[from]] = [deck[from], deck[index]];
     });
     useOrder(deck);
   }
-  if (byPair.has(activeKey)) {
+  if (saves.order.includes(activeKey)) {
     saves.active = saves.order.indexOf(activeKey);
   } else if (activeKey && previous.active >= 0) {
     saves.active = Math.min(previous.active, saves.order.length - 1);
@@ -10447,7 +10500,7 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
   }
   function askNewRun() {
     modal(decorateModal('restart') + '<h2 id="dialogTitle">开始新一局？</h2>' +
-      '<p>全部 ' + levelPool.length + ' 对词将重新洗牌，每对只出现一次。连续几关会尽量错开刚用过的词。本局轨迹将清空，最佳步数会保留。</p>' +
+      '<p>第一关随机抽一道两步题，之后的 ' + levelPool.length + ' 关重新洗牌，每关只出现一次。连续几关会尽量错开刚用过的词。本局轨迹将清空，最佳步数会保留。</p>' +
       '<button type="button" class="hint-btn" data-action="new-run">开始新一局</button>' +
       '<button type="button" class="win-extra" data-action="close">继续这一局</button>');
   }
