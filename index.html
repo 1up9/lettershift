@@ -47,15 +47,12 @@ button:focus-visible{outline:3px solid var(--highlight);outline-offset:4px}butto
 }
 .tile{position:relative;display:grid;place-items:center;height:100%;width:100%;padding:0;background:none;border-radius:7px;user-select:none}
 .face{
-  --cap-color:#a7bacd;
-  --cap-ink:#344e6c;
-  --cap-shadow:inset 0 1px 2px #f8fbff8c,inset 0 -1px 2px #516f903d,0 2px 3px #090f1b99;
   position:absolute;inset:1px 1px 3px;display:grid;place-items:center;isolation:isolate;
   border-radius:12%;padding-bottom:calc(var(--card-h)*.18);
-  color:var(--cap-ink);font:700 calc(var(--card-w) * .75)/1 var(--ui-font);text-shadow:0 1px 0 #fff;
-  background-color:var(--cap-color);
+  color:#344e6c;font:700 calc(var(--card-w) * .75)/1 var(--ui-font);text-shadow:0 1px 0 #fff;
+  background-color:#a7bacd;
   background-image:linear-gradient(165deg,#edf5fc80 0%,#c7d9e650 45%,#67839f3b 100%);
-  box-shadow:var(--cap-shadow);
+  box-shadow:inset 0 1px 2px #f8fbff8c,inset 0 -1px 2px #516f903d,0 2px 3px #090f1b99;
   transition:transform .12s,filter .12s;pointer-events:none
 }
 .face::before{
@@ -63,6 +60,10 @@ button:focus-visible{outline:3px solid var(--highlight);outline-offset:4px}butto
   background-color:inherit;
   background-image:linear-gradient(145deg,#fffffff0,#ffffffba);
   filter:blur(clamp(.55px,calc(var(--card-w)*.016),1.35px));pointer-events:none
+}
+.cap-flash{
+  position:absolute;inset:0;z-index:1;border-radius:inherit;background:#fff;
+  opacity:0;pointer-events:none
 }
 @media(hover:hover){.tile:hover:not(.empty):not(:disabled) .face{transform:translateY(-3px);filter:brightness(1.055)}}
 .tile:active:not(.empty) .face{transform:translateY(2px)}
@@ -8476,7 +8477,7 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
   }
   function sinkFace(slot, face) {
     // A player can select the same cap again while it is still landing.
-    if (face.getAnimations().some(animation => activeImpacts.has(animation))) clearImpact();
+    if (face.getAnimations({subtree:true}).some(animation => activeImpacts.has(animation))) clearImpact();
     face.classList.remove('land');
     const mask = document.createElement('div');
     mask.className = 'tile sink-mask';
@@ -10452,6 +10453,7 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
       activeImpacts.delete(animation);
       if (node.parentNode === byId('celebration')) node.remove();
     };
+    return animation;
   }
   function wordImpact(index, tier) {
     const still = reducedMotion.matches;
@@ -10492,17 +10494,19 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     play(tier === 3 && !still ? 'land' : ['', 'land', 'near', 'win'][tier], flight/1000);
     buzz(tier === 1 ? 12 : 24);
     const faces = tier === 3 ? rack.querySelectorAll('.face') : [face];
-    const white = {
-      backgroundColor:'#fff',
-      color:'#546e89',
-      boxShadow:'inset 0 1px 2px #fff,inset 0 -1px 2px #b4cadd55,0 2px 3px #090f1b80,0 0 12px #d9eeffd9'
-    };
     for (const cap of faces) {
-      impactMotion(cap, [
-        white,
-        {...white, offset:whiteHold/flashDuration},
-        {backgroundColor:'var(--cap-color)', color:'var(--cap-ink)', boxShadow:'var(--cap-shadow)'}
+      const flash = document.createElement('span');
+      flash.className = 'cap-flash';
+      flash.setAttribute('aria-hidden', 'true');
+      cap.append(flash);
+      const animation = impactMotion(flash, [
+        {opacity:1},
+        {opacity:1, offset:whiteHold/flashDuration},
+        {opacity:0}
       ], flashDuration, flight);
+      const removeFlash = () => flash.remove();
+      animation.addEventListener('finish', removeFlash, {once:true});
+      animation.addEventListener('cancel', removeFlash, {once:true});
     }
     if (still) {
       if (tier === 3) fusionTimer = setTimeout(() => { rack.dataset.complete = current().toLowerCase(); }, flashDuration);
