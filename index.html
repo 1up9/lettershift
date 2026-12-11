@@ -10581,7 +10581,12 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     const slot = rack.children[index];
     const faces = tier === 3 ? rack.querySelectorAll('.face') : [slot.querySelector('.face')];
     for (const face of faces) {
-      impactMotion(face, [{filter:'brightness(0) invert(1)'}, {filter:'brightness(0) invert(1)',offset:.24}, {filter:'none'}], still ? 85 : 115, contact);
+      const white = 'contrast(0) brightness(2.1)';
+      impactMotion(face, [
+        {filter:white},
+        {filter:white, offset:.5},
+        {filter:'contrast(1) brightness(1)'}
+      ], 200, contact);
     }
     if (still) return;
     const layer = byId('celebration');
@@ -10598,7 +10603,12 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
         chip.style.cssText = 'left:' + (x + dx * edgeX) + 'px;top:' + (y + dy * edgeY) + 'px;width:' + (3 + Math.random()*4) + 'px;height:' + (2 + Math.random()*3) + 'px;background:' + impactColors[i % impactColors.length];
         layer.append(chip);
         const pose = (progress, fall, scale) => 'translate(' + dx*travel*progress + 'px,' + (dy*travel*progress+fall) + 'px) rotate(' + (a*55 + progress*120) + 'deg) scale(' + scale + ')';
-        impactMotion(chip, [{transform:pose(0,0,1),opacity:1},{transform:pose(.72,2,1),opacity:1,offset:.44},{transform:pose(1,13,.35),opacity:0}], 230 + tier*45 + Math.random()*60, contact);
+        const duration = 440 + tier * 32 + Math.random() * 52;
+        impactMotion(chip, [
+          {transform:pose(0,0,1), opacity:1},
+          {transform:pose(.67,2,1), opacity:1, offset:.55},
+          {transform:pose(1,13,.45), opacity:0}
+        ], duration, contact);
       }
     }
     burst(cx, cy, tier === 1 ? 8 : 12, card.width * .75, card.width*.38, card.height*.32);
