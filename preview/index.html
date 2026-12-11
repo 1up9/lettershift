@@ -230,15 +230,18 @@ dialog{width:min(420px,calc(100% - 32px));max-height:85dvh;padding:0;background:
 .solution-list small{font-size:13px;color:var(--muted)}
 /* Lettershift: connected rounded body, warm matte surface, no split side panels. */
 .tile .face{
-  border-radius:clamp(7px, calc(var(--card-w) * .105), 10px);
-  border:1px solid #fff1d0;
-  border-bottom:1px solid #d4bb91;
-  background:linear-gradient(142deg,#fff1d5 0%,#f8e7c5 52%,#efdbb5 100%);
-  box-shadow:0 1px 0 #e2c89e,0 2px 0 #cdb28b,0 3px 0 #bfa27e,0 4px 0 #aa906f,0 6px 5px #100b1966,inset 0 0 0 1px #fff5df, inset 0 -2px 2px #e6cda4;
-  text-shadow:0 1px 0 #fff7e4a0;
+  inset:1px 1px 3px;
+  border:0;border-radius:12%;
+  padding-bottom:calc(var(--card-h)*.15);
+  color:#343945;text-shadow:0 1px 0 #fff9;
+  background:conic-gradient(from 0deg at 50% 42%,#eef1ef 0deg,#e5e9e8 43deg,#b3bcc3 51deg,#9ca5b0 128deg,#646d80 138deg,#565f72 180deg,#5f697c 221deg,#8993a2 232deg,#a4aeb7 311deg,#e6eae8 322deg,#eef1ef 360deg);
+  box-shadow:inset 0 1px 1px #fff9,inset 0 -1px 2px #323b4e99,0 2px 2px #100d1c99;
 }
 .tile .face::before{
-  content:"";position:absolute;inset:1.6px;border-radius:inherit;border:1px solid #fff8e582;
+  content:"";position:absolute;z-index:-1;inset:2% 8% 17%;border-radius:11%;
+  border:1px solid #f2f5f180;
+  background:linear-gradient(150deg,#eef1ed,#dde4e3 65%,#d3dddc);
+  box-shadow:inset 0 1px 1px #fff9,0 1px 2px #414d6066;
   pointer-events:none;
 }
 /* Canvas is only mounted during the short lift animation. Its own projection
@@ -8092,9 +8095,11 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     return out;
   }
   function ringGeometry(w,h){
-    const depth=clamp(w*.087,4.5,7.4),radius=clamp(w*.105,7,10),b=clamp(w*.019,1.15,1.65),pivot=h*.65;
-    const spec=[{z:0,in:b},{z:-b*.32,in:b*.28},{z:-b,in:0},{z:-depth+b*.72,in:0},{z:-depth,in:b*.72}];
-    const rings=spec.map(s=>roundedRing(w,h,radius,s.in,s.z,pivot));
+    const depth=w*.18,pivot=h*.65;
+    // Nested rounded contours widen towards the base; the longer front bevel faces the player.
+    const spec=[[.84,.81,.02,0],[.86,.825,.018,-1],[.985,.965,.014,-depth*.83],[1,.985,.005,-depth]];
+    const rings=spec.map(([width,height,top,z])=>
+      roundedRing(w*width,h*height,w*.10,0,z,pivot-h*top));
     const bands=[];
     for(let k=0;k<rings.length-1;k++)for(let i=0;i<rings[k].length;i++){
       const j=(i+1)%rings[k].length,a=rings[k][i],v=rings[k][j],q=rings[k+1][i];
@@ -8121,7 +8126,7 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     const ps=rings.map(r=>r.map(project)),outline=hull(ps.flat());
     ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
     // The solid silhouette under the mesh prevents subpixel cracks at seams.
-    path(ctx,outline);ctx.fillStyle='#bba17d';ctx.fill();
+    path(ctx,outline);ctx.fillStyle='#717b8a';ctx.fill();
     const faces=[];
     for(const b of bands){
       const normal=rotate(b.normal);if(normal[2]<-.08)continue;
@@ -8131,20 +8136,19 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     faces.sort((a,b)=>a.depth-b.depth);
     for(const {points,b,normal} of faces){
       const lit=clamp(.49+.42*DOT(normal,light),.10,.94);let c;
-      if(b.k===0)c=mix([224,198,156],[255,241,207],lit);
-      else if(b.k===1)c=mix([198,170,130],[248,225,185],lit);
-      else if(b.k===2)c=mix([153,128,100],[224,198,156],lit);
-      else c=mix([154,128,99],[218,192,150],lit);
+      if(b.k===0)c=mix([179,192,193],[245,248,244],lit);
+      else if(b.k===1)c=mix([65,75,95],[222,229,230],clamp(lit-normal[1]*.33,0,1));
+      else c=mix([64,73,89],[157,167,178],lit);
       path(ctx,points);ctx.fillStyle=rgb(c);ctx.fill();ctx.strokeStyle=rgb(c);ctx.lineWidth=.50;ctx.stroke();
     }
     // Continuous softly-lit face and a very narrow bevel, rather than a thick white outline.
     const front=ps[0],tl=project([-w/2,-pivot,0]),br=project([w/2,h-pivot,0]);
-    let grad=ctx.createLinearGradient(tl[0],tl[1],br[0],br[1]);grad.addColorStop(0,'#fff2d8');grad.addColorStop(.55,'#f8e8c8');grad.addColorStop(1,'#efdbb6');
-    path(ctx,front);ctx.fillStyle=grad;ctx.fill();ctx.strokeStyle='#fffae7';ctx.lineWidth=.65;ctx.stroke();
+    let grad=ctx.createLinearGradient(tl[0],tl[1],br[0],br[1]);grad.addColorStop(0,'#eef1ed');grad.addColorStop(.55,'#dde4e3');grad.addColorStop(1,'#d3dddc');
+    path(ctx,front);ctx.fillStyle=grad;ctx.fill();ctx.strokeStyle='#f2f5f1';ctx.lineWidth=.65;ctx.stroke();
     // A projected affine tangent keeps the existing letter typeface and size.
     // The card is small and the camera distant; the difference to full
     // perspective for the glyph is less than a pixel at typical play sizes.
-    ctx.save();path(ctx,front);ctx.clip();const center=project([0,h/2-pivot,0]),px=project([1,h/2-pivot,0]),py=project([0,h/2-pivot+1,0]);
+    ctx.save();path(ctx,front);ctx.clip();const center=project([0,h*.425-pivot,0]),px=project([1,h*.425-pivot,0]),py=project([0,h*.425-pivot+1,0]);
     ctx.transform(px[0]-center[0],px[1]-center[1],py[0]-center[0],py[1]-center[1],center[0],center[1]);
     ctx.font=style.font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=style.color;
     ctx.fillText(letter,0,0);ctx.restore();ctx.restore();
