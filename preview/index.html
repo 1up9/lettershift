@@ -8079,6 +8079,8 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
   const differences = (a, b) => Array.from(a).filter((c, i) => c !== b[i]).length;
   const pairKey = item => item.start + '-' + item.goal;
   const byPair = new Map([...levelPool, ...openers].map(item => [pairKey(item), item]));
+  const isFourLetter = key => byPair.get(key).start.length === 4;
+  const fourLetterOpeningCount = 10;
   const recentRoundCount = 5;
   const saves = { order: [], active: 0, sound: true, paths: {}, best: {}, recent: [] };
   let levels;
@@ -8107,13 +8109,25 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     round.words = [...new Set([...round.words, start, goal, ...words])];
   }
 
+  function ensureFourLetterOpening(deck, count) {
+    let nextFourLetter = count;
+    for (let slot = 0; slot < count; slot++) {
+      if (isFourLetter(deck[slot])) continue;
+      while (nextFourLetter < deck.length && !isFourLetter(deck[nextFourLetter])) nextFourLetter++;
+      if (nextFourLetter === deck.length) break;
+      [deck[slot], deck[nextFourLetter]] = [deck[nextFourLetter], deck[slot]];
+      nextFourLetter++;
+    }
+  }
+
   // The deck already supplies a random tie-break. Repeated words remain legal.
-  function varyNext(deck, slot, rounds, keepVisited = false) {
+  function varyNext(deck, slot, rounds, openingCount, keepVisited = false) {
     if (!rounds.length || (keepVisited && saves.paths[deck[slot]])) return;
     const weights = wordWeights(rounds);
     let best = slot;
     let lowest = Infinity;
     for (let i = slot; i < deck.length; i++) {
+      if (slot < openingCount && !isFourLetter(deck[i])) continue;
       if (keepVisited && saves.paths[deck[i]]) continue;
       const item = byPair.get(deck[i]);
       let overlap = (weights.get(item.start) || 0) + (weights.get(item.goal) || 0);
@@ -8129,7 +8143,7 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
 
   // A greedy draw can leave similar routes together at the end. Move a card
   // only when neither new position shares a word with its five neighbors on either side.
-  function separateRecentRoutes(deck, preceding) {
+  function separateRecentRoutes(deck, preceding, openingCount) {
     const members = new Map(deck.map(key => [key, new Set(byPair.get(key).route)]));
     function overlaps(key, slot, last) {
       const words = members.get(key);
@@ -8147,6 +8161,7 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
       const offset = Math.floor(Math.random() * count);
       for (let attempt = 0; attempt < Math.min(count, 96); attempt++) {
         const j = (offset + attempt) % count;
+        if (j < openingCount && !isFourLetter(deck[i])) continue;
         if (overlaps(deck[i], j, j + recentRoundCount) || overlaps(deck[j], i, i + recentRoundCount)) continue;
         [deck[i], deck[j]] = [deck[j], deck[i]];
         break;
@@ -8163,13 +8178,15 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     const preceding = saves.recent.slice(-recentRoundCount).map(round => round.words);
     const opener = includeOpener ? openers[Math.floor(Math.random() * openers.length)] : null;
     if (opener) preceding.push(opener.route);
+    const openingCount = fourLetterOpeningCount - Number(Boolean(opener));
+    ensureFourLetterOpening(deck, openingCount);
     const recent = preceding.slice(-recentRoundCount);
     for (let i = 0; i < deck.length; i++) {
-      varyNext(deck, i, recent);
+      varyNext(deck, i, recent, openingCount);
       recent.push(byPair.get(deck[i]).route);
       if (recent.length > recentRoundCount) recent.shift();
     }
-    separateRecentRoutes(deck, preceding);
+    separateRecentRoutes(deck, preceding, openingCount);
     return opener ? [pairKey(opener), ...deck] : deck;
   }
 
@@ -8183,6 +8200,7 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
   }
 
   function useOrder(order) {
+    ensureFourLetterOpening(order, fourLetterOpeningCount);
     saves.order = order;
     levels = order.map(key => byPair.get(key));
   }
@@ -10713,15 +10731,15 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     "zero": "零也是偶数，因为零除以 2 的余数是零。"
   };
   const hintScenes = [
-    sense => `这一步的词义是「${sense}」，顺着这个意思想一想。`,
+    sense => `这一步的词义是「${sense}」。`,
     sense => `想到「${sense}」时，第一个蹦出来的英文词是什么？`,
     sense => `先看这条线索「${sense}」，拿不准也可以试一格。`,
     sense => `这次只换一个字母，意思就能变成「${sense}」。`,
     sense => `给「${sense}」找一个你熟悉的英文说法。`,
     sense => `下一步往「${sense}」想，走完这一步再看后面。`,
-    sense => `想到「${sense}」的场景了吗？试试脑子里冒出来的那个词。`,
-    sense => `离「${sense}」还差一个字母，先猜一个也算进展。`,
-    sense => `线索是「${sense}」，可以把剩下的字母连起来读一遍。`,
+    sense => `想到「${sense}」的场景了吗？`,
+    sense => `离「${sense}」还差一个字母。`,
+    sense => `线索是「${sense}」。`,
     sense => `眼前这一格通往「${sense}」，找到它就能继续。`,
     sense => `偷偷告诉你：「${sense}」`,
     sense => `偷偷给你看：「${sense}」`,
@@ -10867,7 +10885,7 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
   }
   function askNewRun() {
     modal(decorateModal('restart') + '<h2 id="dialogTitle">开始新一局？</h2>' +
-      '<p>第一关随机抽一道两步题，之后的 ' + levelPool.length + ' 关重新洗牌，每关只出现一次。连续几关会尽量错开刚用过的词。本局轨迹将清空，最佳步数会保留。</p>' +
+      '<p>第一关随机抽一道两步题，之后的 ' + levelPool.length + ' 关重新洗牌，每关只出现一次。前 ' + fourLetterOpeningCount + ' 关都是四字母题。连续几关会尽量错开刚用过的词。本局轨迹将清空，最佳步数会保留。</p>' +
       '<button type="button" class="hint-btn" data-action="new-run">开始新一局</button>' +
       '<button type="button" class="win-extra" data-action="close">继续这一局</button>');
   }
@@ -10881,7 +10899,7 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     if (saves.active === levels.length - 1) { askNewRun(); return; }
     if (dialog.open) closeModal();
     const nextIndex = saves.active + 1;
-    varyNext(saves.order, nextIndex, saves.recent.map(round => round.words), true);
+    varyNext(saves.order, nextIndex, saves.recent.map(round => round.words), fourLetterOpeningCount, true);
     useOrder(saves.order);
     loadLevel(nextIndex);
     if (!phoneLayout.matches) document.querySelector('.board').scrollIntoView({block:'nearest'});
