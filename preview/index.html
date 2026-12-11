@@ -8429,7 +8429,10 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     for (const key of keyboard.querySelectorAll('.key')) {
       const letter = key.dataset.key;
       key.classList.toggle('unavailable', selected !== null && current()[selected] === letter);
-      key.classList.toggle('key-hint', letter === hintedLetter);
+      const hinted = letter === hintedLetter;
+      key.classList.toggle('key-hint', hinted);
+      const label = '输入 ' + letter.toLowerCase() + (hinted ? '，提示字母' : '');
+      if (key.getAttribute('aria-label') !== label) key.setAttribute('aria-label', label);
       if (key.disabled !== won()) key.disabled = won();
     }
   }
@@ -10773,32 +10776,20 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     sense => `没错啦，就是「${sense}」！`,
     sense => `提示要按烂啦，来个「${sense}」`
   ];
-  const revealScenes = [
-    sense => `「${sense}」的字母已经亮起来了，点它就好。`,
-    sense => `这次直接给你「${sense}」的拼法，照着试。`,
-    sense => `卡一会儿也正常，这次把「${sense}」的字母给你。`,
-    sense => `先拿下「${sense}」，下一步可以接着自己走。`,
-    sense => `把亮着的字母填进去，就能拼出「${sense}」。`,
-    sense => `给「${sense}」补上这一格，想好再往前走。`,
-    sense => `这次可以抄一小格，「${sense}」的字母给你了。`
-  ];
   let lastHintLine = '';
-  const lastHintScene = new Map();
+  let lastHintScene;
   function hintMeaning(word) {
     const gloss = hintClues[word.toLowerCase()] ?? wordEntries[word][1];
     return gloss.split(/；|，如/, 1)[0].replace(/（(?:复数|第三人称单数|过去式|过去分词|比较级|最高级|美式拼写|英式拼写|常跟在|用在|用于)[^）]*）/g, '');
   }
-  function hintLine(word, revealed = false) {
+  function hintLine(word) {
     const written = writtenHints[word.toLowerCase()];
-    if (!revealed && written && written !== lastHintLine && Math.random() < .85) {
+    if (written && written !== lastHintLine && Math.random() < .85) {
       lastHintLine = written;
     } else {
-      const sense = hintMeaning(word);
-      const scenes = revealed ? revealScenes : hintScenes;
-      const options = scenes.filter(write => write !== lastHintScene.get(scenes));
-      const write = options[Math.floor(Math.random() * options.length)];
-      lastHintScene.set(scenes, write);
-      lastHintLine = write(sense);
+      const options = hintScenes.filter(write => write !== lastHintScene);
+      lastHintScene = options[Math.floor(Math.random() * options.length)];
+      lastHintLine = lastHintScene(hintMeaning(word));
     }
     return lastHintLine;
   }
@@ -10825,8 +10816,7 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     paintRack({thrown});
     byId('undoBtn').disabled = byId('restartBtn').disabled = false;
     play('hint');
-    const detail = reveal ? '第 ' + (index + 1) + ' 格填 ' + recommended[index] + '，拼出 ' + recommended : '再点提示看字母';
-    message(hintLine(recommended, reveal) + ' · ' + detail, 'hint');
+    message(reveal ? meaning(recommended) : hintLine(recommended) + ' · 再点提示看字母', 'hint');
   }
   function undo() {
     if (selected !== null) { cancelPick(); return; }
