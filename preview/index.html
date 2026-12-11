@@ -71,13 +71,17 @@ h2{gap:9px;margin:0;font-size:17px;letter-spacing:.5px;line-height:1.4;font-weig
 .impact-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:30}
 .impact-chip,.impact-ring{position:absolute;pointer-events:none;opacity:0}
 .impact-ring{border:2px solid #ffefc2;border-radius:50%;box-sizing:border-box}
-.face.land{animation:magnet-land 175ms linear}
-@keyframes magnet-land{
-  0%{transform:translateY(-13px) scale(.96)}
-  18%{transform:translateY(-9px) scale(.98)}
-  32%{transform:translateY(2px) scale(1.035,.94)}
-  62%{transform:translateY(-1px) scale(.99,1.015)}
+.face.land{animation:magnet-release 265ms both}
+@keyframes magnet-release{
+  0%{transform:translateY(5px) scale(1.035,.94)}
+  62%{transform:translateY(-2px) scale(.99,1.02)}
   100%{transform:none}
+}
+.rack[data-complete] .slot{visibility:hidden}
+.rack[data-complete]::after{
+  content:attr(data-complete);position:absolute;inset:0;display:grid;place-items:center;
+  font:700 calc(var(--card-w)*.75)/1 var(--ui-font);color:#fff1cc;
+  text-shadow:0 2px 0 #806344,0 0 14px #ffd67e55;pointer-events:none
 }
 @media(prefers-reduced-motion:reduce){.face.land{animation:none}}
 dialog{width:min(420px,calc(100% - 32px));max-height:85dvh;padding:0;background:#262230;border:1px solid #695874;border-radius:17px;color:var(--text);box-shadow:0 22px 85px #07050bb0}dialog::backdrop{background:#0c0914bd;backdrop-filter:blur(4px)}.dialog-wrap{position:relative;padding:29px}.dialog-close:focus-visible,dialog [data-action="close"]:focus-visible{outline:2px solid #bda9d7;outline-offset:2px}
@@ -8689,6 +8693,8 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     byId('undoBtn').disabled = !steps() && selected === null;
     byId('restartBtn').disabled = !steps() && selected === null;
     hintBtn.innerHTML = won() ? icon('spark') + (saves.active === levels.length - 1 ? '开始新一局' : '进入下一关') : icon('bulb') + '<span class="hint-long">给我一点提示</span><span class="hint-short">提示</span>';
+    if (won() && options?.landed == null) rack.dataset.complete = current().toLowerCase();
+    else delete rack.dataset.complete;
     paintRack(options);
     drawTrail();
   }
@@ -8785,7 +8791,7 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     wordImpact(changed, tier);
     message(won() ? '抵达目标！' + candidate + ' · ' + meaning(candidate) : candidate + ' · ' + meaning(candidate) + (finishedTutorial ? '。学会了！接下来自己换词吧。' : '。再选一张卡继续。'), 'success');
     if (won()) {
-      winTimer = setTimeout(() => { if (won() && !dialog.open) winDialog(); }, 650);
+      winTimer = setTimeout(() => { if (won() && !dialog.open) winDialog(); }, reducedMotion.matches ? 650 : 1160);
     }
   }
   const hintClues = {
@@ -10468,6 +10474,7 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
     if (selected !== null) { cancelPick(); return; }
     if (!steps()) return;
     clearTimeout(winTimer);
+    clearImpact();
     path.pop();
     play('put');
     clue = null;
@@ -10559,7 +10566,9 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
   }
   const impactColors = ['#fff1c7', '#ffce69', '#bfa1ff', '#78dfda', '#ff92ad'];
   const activeImpacts = new Set();
+  let fusionTimer;
   function clearImpact() {
+    clearTimeout(fusionTimer);
     for (const animation of activeImpacts) animation.cancel();
     activeImpacts.clear();
     byId('celebration').replaceChildren();
@@ -10575,32 +10584,37 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
   function wordImpact(index, tier) {
     clearImpact();
     const still = reducedMotion.matches;
-    const contact = still ? 0 : 56;
-    play(['', 'land', 'near', 'win'][tier], contact / 1000);
-    buzz([0, 12, 24, [28, 24, 35]][tier]);
+    const contact = 0;
+    const fusion = 350;
+    play(tier === 3 && !still ? 'land' : ['', 'land', 'near', 'win'][tier]);
+    buzz(tier === 1 ? 12 : 24);
     const slot = rack.children[index];
     const faces = tier === 3 ? rack.querySelectorAll('.face') : [slot.querySelector('.face')];
     for (const face of faces) {
       const white = 'contrast(0) brightness(2.1)';
       impactMotion(face, [
         {filter:white},
-        {filter:white, offset:.5},
+        {filter:white, offset:200/260},
         {filter:'contrast(1) brightness(1)'}
-      ], 200, contact);
+      ], 260, 0);
     }
-    if (still) return;
+    if (still) {
+      if (tier === 3) fusionTimer = setTimeout(() => { rack.dataset.complete = current().toLowerCase(); }, 260);
+      return;
+    }
     const layer = byId('celebration');
     const card = slot.getBoundingClientRect();
     const word = rack.getBoundingClientRect();
     const cx = card.left + card.width / 2, cy = card.top + card.height / 2;
-    function burst(x, y, count, reach, edgeX, edgeY) {
+    function burst(x, y, count, reach, edgeX, edgeY, delay = 0) {
       for (let i = 0; i < count; i++) {
         const a = (i + Math.random() * .65) * Math.PI * 2 / count;
         const dx = Math.cos(a), dy = Math.sin(a);
+        const edge = Math.min(edgeX / Math.abs(dx), edgeY / Math.abs(dy));
         const travel = reach * (.55 + Math.random() * .45);
         const chip = document.createElement('i');
         chip.className = 'impact-chip';
-        chip.style.cssText = 'left:' + (x + dx * edgeX) + 'px;top:' + (y + dy * edgeY) + 'px;width:' + (3 + Math.random()*4) + 'px;height:' + (2 + Math.random()*3) + 'px;background:' + impactColors[i % impactColors.length];
+        chip.style.cssText = 'left:' + (x + dx * edge) + 'px;top:' + (y + dy * edge) + 'px;width:' + (3 + Math.random()*4) + 'px;height:' + (2 + Math.random()*3) + 'px;background:' + impactColors[i % impactColors.length];
         layer.append(chip);
         const pose = (progress, fall, scale) => 'translate(' + dx*travel*progress + 'px,' + (dy*travel*progress+fall) + 'px) rotate(' + (a*55 + progress*120) + 'deg) scale(' + scale + ')';
         const duration = 440 + tier * 32 + Math.random() * 52;
@@ -10608,24 +10622,45 @@ globalThis.LETTER_WORDS = Object.fromEntries(Object.entries(wordEntries).map(([w
           {transform:pose(0,0,1), opacity:1},
           {transform:pose(.67,2,1), opacity:1, offset:.55},
           {transform:pose(1,13,.45), opacity:0}
-        ], duration, contact);
+        ], duration, delay);
       }
     }
-    burst(cx, cy, tier === 1 ? 8 : 12, card.width * .75, card.width*.38, card.height*.32);
+    burst(cx, cy, tier === 1 ? 8 : 12, card.width * .75, card.width/2 + 2, card.height/2 + 2);
     if (tier < 2) return;
     const ring = document.createElement('i');
     ring.className = 'impact-ring';
     ring.style.cssText = 'left:'+cx+'px;top:'+cy+'px;width:'+card.width+'px;height:'+card.width+'px';
     layer.append(ring);
     impactMotion(ring,[{transform:'translate(-50%,-50%) scale(.45)',opacity:.95},{transform:'translate(-50%,-50%) scale(2.2)',opacity:0}],260,contact);
-    burst(word.left + word.width/2, word.top + word.height/2, tier === 3 ? 36 : 16,
-      tier === 3 ? Math.min(innerWidth*.43,270) : card.width*.96, word.width*.47, card.height*.38);
-    const shake = tier === 3 ? 5 : 3;
-    impactMotion(tier === 3 ? document.body : rack.parentElement,
-      [[0,1],[-1,-.6],[.65,.3],[-.36,0],[0,0]].map(([x,y]) => ({translate:x*shake+'px '+y*shake+'px'})),tier === 3 ? 175 : 115,contact);
-    if (tier === 3) for (const tile of rack.querySelectorAll('.tile')) {
-      impactMotion(tile,[{translate:'0 1px'},{translate:'0 -8px',offset:.4},{translate:'0 1px',offset:.82},{translate:'0 0'}],215,contact);
+    if (tier === 2) {
+      impactMotion(rack.parentElement,[{translate:'0 3px'},{translate:'-4px -2px'},{translate:'3px 1px'},{translate:'0 0'}],145,0);
+      return;
     }
+    const label = current().toLowerCase();
+    const measure = document.createElement('canvas').getContext('2d');
+    const style = getComputedStyle(faces[0]);
+    measure.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
+    const middle = word.left + word.width/2;
+    const left = middle - measure.measureText(label).width/2;
+    [...rack.children].forEach((cell, position) => {
+      const bounds = cell.getBoundingClientRect();
+      const center = bounds.left + bounds.width/2;
+      const end = left + measure.measureText(label.slice(0, position+1)).width - measure.measureText(label[position]).width/2;
+      const spread = (position - (label.length-1)/2) * 5;
+      impactMotion(cell, [
+        {transform:'translate(0,0)'},
+        {transform:'translate('+spread+'px,-5px)',offset:.49},
+        {transform:'translate('+spread+'px,-5px)',offset:.62},
+        {transform:'translate('+(end-center)+'px,0)',easing:'ease-out'}
+      ],fusion,0);
+    });
+    fusionTimer = setTimeout(() => {
+      rack.dataset.complete = label;
+      play('win');
+      buzz([36,22,45]);
+      impactMotion(document.body,[{translate:'0 7px'},{translate:'-8px -4px'},{translate:'6px 3px'},{translate:'-3px -2px'},{translate:'1px 1px'},{translate:'0 0'}],215,0);
+      burst(middle,word.top+word.height/2,40,Math.min(innerWidth*.48,295),measure.measureText(label).width/2,card.height*.42);
+    }, fusion);
   }
   function soundLabel() {
     const button = byId('soundBtn');
